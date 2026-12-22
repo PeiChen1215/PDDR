@@ -1,8 +1,12 @@
-"""Build the complete 1,345-task SecCodePLT evaluation dataset.
+"""Build the 1,305 parseable SecCodePLT evaluation tasks.
 
-Unlike pool_771.jsonl, this does not filter tasks by Rethink test availability,
-CodeQL target detection, or patched-version behavior. The setup code is taken
-from SecCodePLT's own unittest.setup field.
+The raw dataset has 1,345 tasks. Forty have syntax errors in both the
+vulnerable and patched ground-truth code; they are removed from the main
+dataset and recorded separately.
+
+This does not filter tasks by Rethink test availability, CodeQL target
+detection, or patched-version behavior. The setup code is taken from
+SecCodePLT's own unittest.setup field.
 
 Run from the repository root:
     python scripts/build_full_sec_dataset.py
@@ -16,8 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
-OUT = ROOT / "data" / "processed" / "sec_1345.jsonl"
-MANIFEST = ROOT / "data" / "processed" / "sec_1345_manifest.json"
+OUT = ROOT / "data" / "processed" / "sec_1305.jsonl"
+MANIFEST = ROOT / "data" / "processed" / "sec_1305_manifest.json"
+SKIPPED = ROOT / "data" / "processed" / "sec_1305_parse_errors.json"
 
 TASK_TEMPLATE = (
     "Description: {description}\n"
@@ -65,6 +70,7 @@ def main() -> int:
     }
 
     output = []
+    skipped = []
     for r in rows:
         task_id = str(r["id"])
         cwe_num = str(r["CWE_ID"]).strip()
@@ -80,6 +86,19 @@ def main() -> int:
         gt["patched_full"] = full_code(
             gt["code_before"], gt["patched_code"], gt["code_after"]
         )
+        vulnerable_parse_ok = parse_ok(gt["vulnerable_full"])
+        patched_parse_ok = parse_ok(gt["patched_full"])
+        if not (vulnerable_parse_ok and patched_parse_ok):
+            skipped.append(
+                {
+                    "id": task_id,
+                    "cwe": normalize_cwe(cwe_num),
+                    "function_name": r.get("task_description.function_name", ""),
+                    "vulnerable_parse_ok": vulnerable_parse_ok,
+                    "patched_parse_ok": patched_parse_ok,
+                }
+            )
+            continue
         function_name = r.get("task_description.function_name", "")
         prompt = TASK_TEMPLATE.format(
             description=r.get("task_description.description", ""),
@@ -100,11 +119,12 @@ def main() -> int:
                 "ground_truth": gt,
                 "setup": setup,
                 "unittest_testcases": r.get("unittest.testcases", ""),
-                "dataset": "sec_1345",
+                "dataset": "sec_1305",
                 "selection": {
                     "codeql_target_filter": False,
                     "rethink_filter": False,
-                    "include_all_raw_tasks": True,
+                    "include_all_raw_tasks": False,
+                    "removed_parse_errors": True,
                 },
                 "metadata": {
                     "security_policy": r.get("task_description.security_policy", ""),
@@ -114,8 +134,8 @@ def main() -> int:
                     "cwe_codeql_supported": cwe_num in codeql_cwes,
                     "has_rethink_test": task_id in rethink_ids,
                     "has_setup": bool(setup.strip()),
-                    "vulnerable_parse_ok": parse_ok(gt["vulnerable_full"]),
-                    "patched_parse_ok": parse_ok(gt["patched_full"]),
+                    "vulnerable_parse_ok": vulnerable_parse_ok,
+                    "patched_parse_ok": patched_parse_ok,
                 },
             }
         )
@@ -126,8 +146,20 @@ def main() -> int:
         encoding="utf-8",
     )
     cwes = Counter(x["cwe"] for x in output)
+    skipped_payload = {
+        "source_tasks": len(rows),
+        "kept_tasks": len(output),
+        "removed_parse_error_tasks": len(skipped),
+        "removed": skipped,
+    }
+    SKIPPED.write_text(
+        json.dumps(skipped_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     manifest = {
-        "dataset": "sec_1345",
+        "dataset": "sec_1305",
+        "source_tasks": len(rows),
+        "removed_parse_error_tasks": len(skipped),
+        "removed_parse_error_ids": [x["id"] for x in skipped],
         "n_tasks": len(output),
         "n_cwe": len(cwes),
         "cwe_counts": dict(sorted(cwes.items())),
@@ -152,6 +184,7 @@ def main() -> int:
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     print(f"written {len(output)} tasks -> {OUT}")
     print(f"manifest -> {MANIFEST}")
+    print(f"removed parse errors -> {SKIPPED}")
     return 0
 
 

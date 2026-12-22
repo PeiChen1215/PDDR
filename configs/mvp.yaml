@@ -1,4 +1,4 @@
-project: PDDR
+﻿project: PDDR
 version: "0.1"
 
 model:
@@ -14,11 +14,11 @@ model:
 
 data:
   source: seccodeplt_full
-  task_pool: data/processed/sec_1345.jsonl
-  candidate_list: data/processed/sec_1345.jsonl
+  task_pool: data/processed/sec_1305.jsonl
+  candidate_list: data/processed/sec_1305.jsonl
   controlled_set: data/mvp/clean_57.jsonl
-  task_list: data/processed/sec_1345.jsonl
-  max_tasks: 1345
+  task_list: data/processed/sec_1305.jsonl
+  max_tasks: 1305
   require_functional_test: false
   require_codeql_finding: false
 
@@ -54,6 +54,7 @@ runtime:
   docker_bin: C:\Program Files\Docker\Docker\resources\bin\docker.exe
   repo_8030: D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen
   rethink_dir: D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval
+
 
 
 
