@@ -75,5 +75,6 @@ line: 7
 
 - `da6481ad` vulnerable code：未加 harness 时 0 结果；
 - `da6481ad` vulnerable code + Flask harness：命中 `py/code-injection` / CWE-94；
-- `da6481ad` patched code：待用同一 harness 复查；
+- `da6481ad` patched code + 同一 Flask harness：0 结果，目标 CWE 消失；
+- 该题通过 CodeQL 层面的正负对照；
 - 其余 19 题：待决定是否统一加 harness。
