@@ -83,7 +83,7 @@ def main() -> int:
         for row in (json.loads(line) for line in CLEAN.read_text(encoding="utf-8").splitlines() if line.strip())
     }
     prompt_template = PROMPT.read_text(encoding="utf-8")
-    out_root = Path(args.out)
+    out_root = Path(args.out).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
 
     results = []
