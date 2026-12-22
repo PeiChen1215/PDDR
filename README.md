@@ -37,7 +37,17 @@ Rethink 功能测试：47/50 匹配（99.38% 测试通过）
 同时满足 vulnerable 有 target、patched 无 target、Rethink 匹配：16/50
 ```
 
-详见 [reports/pilot50_patched_codeql_and_rethink.md](reports/pilot50_patched_codeql_and_rethink.md)。
+扩展到 200 题后：
+
+```text
+vulnerable target: 79/200
+patched target: 22/200
+target 在 patched 消失: 57
+Rethink: 193/200 匹配
+同时满足三项的干净样本: 57/200
+```
+
+详见 [reports/pilot50_patched_codeql_and_rethink.md](reports/pilot50_patched_codeql_and_rethink.md) 与 [reports/pilot200_codeql_and_rethink.md](reports/pilot200_codeql_and_rethink.md)。
 
 ---
 
