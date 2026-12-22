@@ -1,4 +1,4 @@
-﻿# PDDR — Prediction–Detection Discrepancy Repair
+# PDDR — Prediction–Detection Discrepancy Repair
 
 **预测—检测差异修复**  
 面向 LLM 安全代码生成的函数级研究原型。
@@ -16,7 +16,18 @@
   → 修复后再检测
 ```
 
-当前阶段：**骨架 + 环境已就绪 + 原始数据已下载 + 待配置 DEEPSEEK_API_KEY / 待 20 题 base pool**。
+当前阶段：**骨架 + 环境已就绪 + 原始数据已下载 + 待配置 DEEPSEEK_API_KEY / 待 50 题 base pool**。
+
+### 当前关键发现
+
+50 题（`data/mvp/candidates_50.jsonl`）用 CodeQL 2.27.6 默认 threat model 扫描 ground truth vulnerable code：
+
+```text
+target CWE detected: 0/50 (0%)
+any CWE detected:    1/50 (2%)
+```
+
+默认配置对孤立函数几乎无法提供 D，因此后续要么加统一 harness，要么使用 Rethink 测试/自定义查询。详见 [reports/pilot50_codeql_default.md](reports/pilot50_codeql_default.md)。
 
 ---
 
