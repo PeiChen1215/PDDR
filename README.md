@@ -40,7 +40,7 @@
 | Docker CLI | `C:\Program Files\Docker\Docker\resources\bin`，已加入用户 PATH |
 | Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
 | 8030 参考仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
-| Rethink 功能测试 | `data/raw/RethinkSecCodeEval`，1,201 个测试，约 114 MB |
+| Rethink 功能测试 | `data/raw/RethinkSecCodeEval`，1,201 个测试，约 114 MB；Docker 镜像 `pddr-rethink-full` |
 | SecCodePLT Python 原始任务 | `data/raw/SecCodePLT`，1,345 个任务，约 3.8 MB |
 | DeepSeek API | 需要设置 `DEEPSEEK_API_KEY`，目前未设置 |
 

@@ -10,6 +10,7 @@
 | [06_dataset_manifest.md](06_dataset_manifest.md) | 已下载数据、来源 commit、校验和与数量核对 |
 | [07_mvp_candidates.md](07_mvp_candidates.md) | 20 题 MVP 候选集与抽样策略 |
 | [08_codeql_harness.md](08_codeql_harness.md) | CodeQL source 问题与 Flask 审计 harness |
+| [09_rethink_environment.md](09_rethink_environment.md) | Rethink 完整 Docker 运行环境 |
 
 当前状态：
 
