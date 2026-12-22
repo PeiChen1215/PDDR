@@ -159,6 +159,30 @@ python scripts/generate_harnesses.py `
 python scripts/run_full_vanilla_pipeline.py
 ```
 
+后台整夜运行（带日志，可中断后续跑）：
+
+```powershell
+.\scripts\run_full_1305_overnight.ps1
+```
+
+或：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_full_1305_overnight.ps1
+```
+
+整夜运行输出：
+
+```text
+runs\vanilla_full_1305_nothink\
+  overnight.log
+  pipeline_summary.json
+  generation\
+  codeql\
+```
+
+如果中途中断，重新执行同一命令会跳过已经成功的生成任务。
+
 先跑 5 题 smoke：
 
 ```powershell
