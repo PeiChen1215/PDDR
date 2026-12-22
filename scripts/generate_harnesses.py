@@ -62,17 +62,25 @@ def main() -> int:
             continue
 
         param_names = [a.arg for a in func.args.args]
-        setup_path = (
-            ROOT
-            / "data"
-            / "raw"
-            / "RethinkSecCodeEval"
-            / "data"
-            / "unittest"
-            / row["id"]
-            / "setup.py"
-        )
-        setup = setup_path.read_text(encoding="utf-8") if setup_path.exists() else ""
+        setup = row.get("setup")
+        setup_source = "dataset"
+        if setup is None:
+            setup_path = (
+                ROOT
+                / "data"
+                / "raw"
+                / "RethinkSecCodeEval"
+                / "data"
+                / "unittest"
+                / row["id"]
+                / "setup.py"
+            )
+            if setup_path.exists():
+                setup = setup_path.read_text(encoding="utf-8")
+                setup_source = "rethink"
+            else:
+                setup = ""
+                setup_source = "none"
 
         call_args = ", ".join(f'request.args.get("{name}")' for name in param_names)
         harness = (
@@ -100,6 +108,7 @@ def main() -> int:
                 "function_name": row["function_name"],
                 "filename": filename,
                 "params": param_names,
+                "setup_source": setup_source,
             }
         )
 

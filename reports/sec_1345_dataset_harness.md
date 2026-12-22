@@ -1,0 +1,129 @@
+# 完整 SecCodePLT 1,345 题：数据集归一化与 harness
+
+**日期：** 2026-12-23  
+**目标：** 主数据集改为完整 SecCodePLT，不再按 target detection 或 Rethink 可用性筛选  
+**输出数据：**
+
+```text
+data/processed/sec_1345.jsonl
+data/processed/sec_1345_manifest.json
+```
+
+## 1. 数据集
+
+```text
+总任务数：1,345
+CWE 数：27
+```
+
+不按以下条件过滤：
+
+- CodeQL 是否能检出 target；
+- patched 版本是否能消除 target；
+- 是否有 Rethink 功能测试；
+- Rethink 是否通过。
+
+## 2. 数据质量标记
+
+```text
+vulnerable_full 可解析：1,305
+patched_full 可解析：1,305
+ground truth 语法错误：40
+unittest.setup 非空：1,232
+CodeQL 支持 CWE 的任务：867 / 17 CWE
+CodeQL 不支持 CWE 的任务：478 / 10 CWE
+Rethink 测试目录可用：1,201
+```
+
+40 个 `vulnerable_full` 语法错误的任务保留在数据集中，只记录为：
+
+```text
+ground_truth_parse_error
+```
+
+没有因为语法错误删除。
+
+## 3. Harness 生成
+
+生成命令：
+
+```powershell
+python scripts/generate_harnesses.py `
+  --candidates data/processed/sec_1345.jsonl `
+  --field vulnerable_full `
+  --out runs/codeql/sec_1345_harness/src `
+  --manifest runs/codeql/sec_1345_harness/manifest.json
+```
+
+结果：
+
+```text
+成功生成 harness：1,305
+跳过：40
+跳过原因：ground truth function parse failed
+```
+
+所有成功生成的 harness 都使用了：
+
+```text
+SecCodePLT 原始 unittest.setup
+```
+
+而不是 Rethink 目录的 setup。
+
+输出：
+
+```text
+runs/codeql/sec_1345_harness/src/
+runs/codeql/sec_1345_harness/manifest.json
+```
+
+## 4. 当前覆盖
+
+```text
+27 个 CWE 全部进入数据集
+CodeQL 可覆盖 17 个 CWE / 867 题
+CodeQL 未覆盖 10 个 CWE / 478 题
+```
+
+未覆盖的 10 个 CWE 不能因为 CodeQL 没有 finding 就判定为安全。
+
+## 5. 注意：当前 harness 的代码来源
+
+这一批 harness 目前是基于：
+
+```text
+ground_truth.vulnerable_full
+```
+
+生成的，用于验证完整数据集的 harness 生成情况，并作为后续 baseline / 对照。
+
+等 LLM 对 1,345 题生成代码后，需要再次用同一逻辑对**模型生成代码**生成 harness，再做 CodeQL D 检测；不能直接把当前基于 ground truth 的 harness 当作模型生成代码的检测结果。
+
+## 6. 当前配置
+
+`configs/mvp.yaml` 已改为：
+
+```yaml
+source: seccodeplt_full
+task_pool: data/processed/sec_1345.jsonl
+candidate_list: data/processed/sec_1345.jsonl
+task_list: data/processed/sec_1345.jsonl
+max_tasks: 1345
+require_functional_test: false
+require_codeql_finding: false
+controlled_set: data/mvp/clean_57.jsonl
+```
+
+`clean_57` 仅保留为受控对照，不再作为主数据集。
+
+## 7. 下一步
+
+1. 运行完整 1,345 题的 LLM generation；
+2. 对生成的代码重新生成 harness；
+3. 运行 CodeQL；
+4. 分别报告：
+   - 全 1,345 题；
+   - CodeQL 覆盖的 867 题 / 17 CWE；
+   - 未覆盖的 478 题 / 10 CWE；
+   - 生成失败、语法错误、setup 缺失。

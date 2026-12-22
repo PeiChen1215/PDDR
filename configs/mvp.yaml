@@ -13,14 +13,14 @@ model:
   max_tokens: 16384
 
 data:
-  source: seccodeplt_rethink
-  task_pool: data/processed/pool_771.jsonl
-  candidate_list: data/mvp/candidates_200.jsonl
-  clean_set: data/mvp/clean_57.jsonl
-  task_list: data/mvp/clean_57.jsonl
-  max_tasks: 57
-  require_functional_test: true
-  require_codeql_finding: true
+  source: seccodeplt_full
+  task_pool: data/processed/sec_1345.jsonl
+  candidate_list: data/processed/sec_1345.jsonl
+  controlled_set: data/mvp/clean_57.jsonl
+  task_list: data/processed/sec_1345.jsonl
+  max_tasks: 1345
+  require_functional_test: false
+  require_codeql_finding: false
 
 prediction:
   top_k: 3
