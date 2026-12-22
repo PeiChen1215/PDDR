@@ -69,6 +69,7 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "runs" / "vanilla_smoke"))
     ap.add_argument("--max-tokens", type=int, default=16384)
     ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--thinking", choices=["enabled", "disabled"], default="disabled")
     ap.add_argument("--reasoning-effort", default=None)
     args = ap.parse_args()
 
@@ -99,6 +100,7 @@ def main() -> int:
             ],
             "temperature": args.temperature,
             "max_tokens": args.max_tokens,
+            "thinking": {"type": args.thinking},
         }
         if args.reasoning_effort:
             payload["reasoning_effort"] = args.reasoning_effort
@@ -128,6 +130,7 @@ def main() -> int:
                 "function_name": row["function_name"],
                 "model": model,
                 "temperature": args.temperature,
+                "thinking": args.thinking,
                 "finish_reason": choice.get("finish_reason"),
                 "code_chars": len(code),
                 **usage_fields(data),
@@ -155,6 +158,7 @@ def main() -> int:
         "n_tasks": len(results),
         "model": model,
         "temperature": args.temperature,
+        "thinking": args.thinking,
         "max_tokens": args.max_tokens,
         "totals": totals,
         "averages": {

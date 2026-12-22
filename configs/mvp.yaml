@@ -1,10 +1,11 @@
-﻿project: PDDR
+project: PDDR
 version: "0.1"
 
 model:
   provider: deepseek
   base_url: https://api.deepseek.com
   model: deepseek-flash
+  thinking: disabled
   api_key_env: DEEPSEEK_API_KEY
   predictor_temperature: 0.7
   generator_temperature: 0.7
