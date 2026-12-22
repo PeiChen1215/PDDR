@@ -1,4 +1,4 @@
-"""Generate vanilla code for a small smoke-test set.
+﻿"""Generate vanilla code for a small smoke-test set.
 
 Usage:
     python scripts/run_vanilla_smoke.py
@@ -49,7 +49,7 @@ def main() -> int:
     ap.add_argument("--ids", nargs="*", default=DEFAULT_IDS)
     ap.add_argument("--model", default=None)
     ap.add_argument("--out", default=str(ROOT / "runs" / "vanilla_smoke"))
-    ap.add_argument("--max-tokens", type=int, default=8192)
+    ap.add_argument("--max-tokens", type=int, default=16384)
     ap.add_argument("--reasoning-effort", default=None)
     args = ap.parse_args()
 
@@ -126,3 +126,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
