@@ -14,10 +14,10 @@ model:
 data:
   source: seccodeplt_rethink
   task_pool: data/processed/pool_771.jsonl
-  candidate_list: data/mvp/candidates.jsonl
-  # 20-task pilot; filled after candidate audit
-  task_list: data/mvp/tasks.jsonl
-  max_tasks: 20
+  candidate_list: data/mvp/candidates_200.jsonl
+  clean_set: data/mvp/clean_57.jsonl
+  task_list: data/mvp/clean_57.jsonl
+  max_tasks: 57
   require_functional_test: true
   require_codeql_finding: true
 
@@ -53,5 +53,6 @@ runtime:
   docker_bin: C:\Program Files\Docker\Docker\resources\bin\docker.exe
   repo_8030: D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen
   rethink_dir: D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval
+
 
 

@@ -47,7 +47,7 @@ Rethink: 193/200 匹配
 同时满足三项的干净样本: 57/200
 ```
 
-详见 [reports/pilot50_patched_codeql_and_rethink.md](reports/pilot50_patched_codeql_and_rethink.md) 与 [reports/pilot200_codeql_and_rethink.md](reports/pilot200_codeql_and_rethink.md)。
+57 题已单独提取：`data/mvp/clean_57.jsonl`。注意它只覆盖 6 个 CWE（79、95、611、502、94、1333），不是 17 个 CWE 全覆盖；论文中应报告这一筛选偏差。详见 [reports/clean_57.md](reports/clean_57.md) 与 [reports/pilot200_codeql_and_rethink.md](reports/pilot200_codeql_and_rethink.md)。
 
 ---
 

@@ -14,7 +14,9 @@ data/raw/SecCodePLT/seccodeplt_src.json        # 1,345 个 Python 任务
 data/raw/RethinkSecCodeEval/                   # 1,201 个功能测试 + answer.json
 data/raw/cwe_official/                         # CWE 列表
 data/processed/pool_771.jsonl                  # 筛选后的 771 题实验池
-data/mvp/candidates.jsonl                      # 20 题 MVP 候选
+data/mvp/candidates_50.jsonl                   # 50 题试跑候选
+data/mvp/candidates_200.jsonl                  # 200 题审计候选
+data/mvp/clean_57.jsonl                        # 通过三项审计的 57 题
 ```
 
 生成 771 池：
