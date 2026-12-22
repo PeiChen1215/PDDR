@@ -7,12 +7,23 @@
 | `tests/` | 功能测试/测试运行结果 |
 | `mvp/` | 20 题 MVP 的任务列表、base code、结果索引 |
 
+当前已下载：
+
+```text
+data/raw/SecCodePLT/seccodeplt_src.json        # 1,345 个 Python 任务
+data/raw/RethinkSecCodeEval/                   # 1,201 个功能测试 + answer.json
+data/raw/cwe_official/                         # CWE 列表
+```
+
+详细来源、commit、校验和：[docs/06_dataset_manifest.md](../docs/06_dataset_manifest.md)。
+
 当前数据决策：
 
-- MVP 先用 SecCodePLT 的 771 个“有功能测试 + 在 8030 当前过滤集内”的题；
-- 8030 当前过滤集 867，论文 1,071，版本差异待确认；
-- SecurityEval/CyberSecEval 暂不作主实验，后续可加；
-- 不是锁定 8030；选择 SecCodePLT 是因为有 Rethink 功能测试。
+- 主池：RethinkSecCodeEval 的 1,201 个任务；
+- 再用 CodeQL `python-security-extended` CWE 覆盖范围过滤，得到 771 题、17 个 CWE；
+- MVP 先从 771 中抽 20 题；
+- 8030 的 1,071 是论文口径，暂时不作为主池；
+- 不是锁定 8030；选择 Rethink/SecCodePLT 是因为有功能测试和 ground truth。
 
 **注意：**
 

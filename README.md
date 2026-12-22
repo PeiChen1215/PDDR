@@ -16,7 +16,7 @@
   → 修复后再检测
 ```
 
-当前阶段：**骨架 + 环境已就绪 + 待配置 DEEPSEEK_API_KEY / 待 20 题 base pool**。
+当前阶段：**骨架 + 环境已就绪 + 原始数据已下载 + 待配置 DEEPSEEK_API_KEY / 待 20 题 base pool**。
 
 ---
 
@@ -29,7 +29,8 @@
 | Docker CLI | `C:\Program Files\Docker\Docker\resources\bin`，已加入用户 PATH |
 | Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
 | 8030 参考仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
-| Rethink 功能测试 | `D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval` |
+| Rethink 功能测试 | `data/raw/RethinkSecCodeEval`，1,201 个测试，约 114 MB |
+| SecCodePLT Python 原始任务 | `data/raw/SecCodePLT`，1,345 个任务，约 3.8 MB |
 | DeepSeek API | 需要设置 `DEEPSEEK_API_KEY`，目前未设置 |
 
 ---
@@ -87,9 +88,10 @@ $env:DEEPSEEK_API_KEY = "你的 key"
 
 ```powershell
 python scripts/check_env.py
+python scripts/audit_data.py
 ```
 
-当前实测：CodeQL、Docker、8030 仓库、Rethink 仓库均 OK；仅 `DEEPSEEK_API_KEY` 未设置，所以 `check_env.py` 当前返回 `NOT READY`。
+当前实测：CodeQL、Docker、8030 仓库、Rethink 仓库均 OK；仅 `DEEPSEEK_API_KEY` 未设置，所以 `check_env.py` 当前返回 `NOT READY`。数据审计结果：SecCodePLT 1,345、Rethink 1,201 测试、CodeQL 覆盖 771 题 / 17 CWE。
 
 ---
 

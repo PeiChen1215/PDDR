@@ -11,7 +11,8 @@
 | Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
 | WSL Ubuntu | 存在，但当前主流程可不用手动开 Ubuntu |
 | 8030 仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
-| Rethink 测试 | `D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval` |
+| PDDR 原始数据 | `D:\Gitproject\nuaa\PDDR\data\raw` |
+| Rethink 测试（仓库副本） | `D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval` |
 | DeepSeek API | 尚未设置 `DEEPSEEK_API_KEY` |
 
 ## 检查命令
