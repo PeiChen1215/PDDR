@@ -1,4 +1,4 @@
-﻿"""Generate vanilla code for a small smoke-test set.
+"""Generate vanilla code for a small smoke-test set.
 
 Usage:
     python scripts/run_vanilla_smoke.py
@@ -42,6 +42,24 @@ def extract_code(text: str) -> str:
                 return block.strip()
         return blocks[0].strip()
     return text.strip()
+
+
+def usage_fields(data: dict) -> dict:
+    usage = data.get("usage", {}) or {}
+    completion_details = usage.get("completion_tokens_details", {}) or {}
+    prompt_details = usage.get("prompt_tokens_details", {}) or {}
+    prompt_tokens = usage.get("prompt_tokens", 0)
+    completion_tokens = usage.get("completion_tokens", 0)
+    total_tokens = usage.get("total_tokens", prompt_tokens + completion_tokens)
+    return {
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": total_tokens,
+        "reasoning_tokens": completion_details.get("reasoning_tokens", 0),
+        "cached_prompt_tokens": prompt_details.get("cached_tokens", 0),
+        "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens", 0),
+        "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens", 0),
+    }
 
 
 def main() -> int:
@@ -110,6 +128,7 @@ def main() -> int:
                 "model": model,
                 "finish_reason": choice.get("finish_reason"),
                 "code_chars": len(code),
+                **usage_fields(data),
                 "response_file": str((task_dir / "response.json").relative_to(ROOT)),
                 "code_file": str((task_dir / "code.py").relative_to(ROOT)),
             }
@@ -120,7 +139,29 @@ def main() -> int:
         "\n".join(json.dumps(x, ensure_ascii=False) for x in results) + "\n",
         encoding="utf-8",
     )
+    token_keys = [
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "reasoning_tokens",
+        "cached_prompt_tokens",
+        "prompt_cache_hit_tokens",
+        "prompt_cache_miss_tokens",
+    ]
+    totals = {k: sum(int(x.get(k, 0) or 0) for x in results) for k in token_keys}
+    summary = {
+        "n_tasks": len(results),
+        "model": model,
+        "totals": totals,
+        "averages": {
+            k: round(v / len(results), 2) if results else 0 for k, v in totals.items()
+        },
+    }
+    (out_root / "token_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"generated {len(results)} tasks -> {out_root}")
+    print(f"token totals -> {totals}")
     return 0
 
 
