@@ -1,4 +1,4 @@
-﻿# PDDR 文档索引
+# PDDR 文档索引
 
 | 文件 | 内容 |
 |---|---|
@@ -9,6 +9,7 @@
 | [05_environment.md](05_environment.md) | 本地环境、路径与检查命令 |
 | [06_dataset_manifest.md](06_dataset_manifest.md) | 已下载数据、来源 commit、校验和与数量核对 |
 | [07_mvp_candidates.md](07_mvp_candidates.md) | 20 题 MVP 候选集与抽样策略 |
+| [08_codeql_harness.md](08_codeql_harness.md) | CodeQL source 问题与 Flask 审计 harness |
 
 当前状态：
 
