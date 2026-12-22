@@ -39,7 +39,7 @@
 |---|---|
 | 模型 | DeepSeek API（默认 `deepseek-chat`；如你想用 `deepseek-reasoner` 可换） |
 | 角色 | predictor / generator / repair 都是独立调用、独立 prompt；先用同一个 DeepSeek 模型 |
-| 检测器 | CodeQL 2.19.1 + python-security-extended |
+| 检测器 | CodeQL 2.27.6 + python-security-extended |
 | 功能测试 | RethinkSecCodeEval 的固定测试（不生成测试） |
 | 运行环境 | Ubuntu / WSL；Rethink 测试在容器中跑 |
 | 第二检测器 | MVP 暂不做；后面再补 Semgrep/Bandit |
@@ -158,7 +158,7 @@ MVP 不是“证明 PDDR 有效”，而是回答 4 个问题：
 
 1. `DEEPSEEK_API_KEY` 环境变量（或告诉我 key 在哪，不要直接发聊天）；
 2. 实际使用的 DeepSeek 模型名（默认 `deepseek-chat`）；
-3. CodeQL 2.19.1 安装路径/命令；
+3. CodeQL 2.27.6 安装路径/命令；
 4. Docker/WSL 中能跑 Rethink 测试；
 5. 确认 MVP 数据用 SecCodePLT 的 771 子集；不是锁 8030，只是因为目前只有它有现成功能测试；
 6. 若 20 题 base 池不足，是否允许扩到 40–60 题。
@@ -179,3 +179,4 @@ mvp/
 ```
 
 **不做的：** 不在 MVP 中做 n 轮、仓库级、跨模型、C/MISRA、完整第二检测器、统计显著性；这些等 MVP 通过后再加。
+

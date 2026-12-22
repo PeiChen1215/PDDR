@@ -1,12 +1,12 @@
-# 本地环境记录
+﻿# 本地环境记录
 
 **日期：** 2026-12-22
 
 | 项 | 状态/路径 |
 |---|---|
 | Python | `C:\Users\MR\AppData\Local\Programs\Python\Python314\python.exe` |
-| CodeQL | `D:\Tools\codeql\codeql.exe`，2.19.1，已加入用户 PATH |
-| CodeQL 查询套件 | `D:\Tools\codeql\qlpacks\codeql\python-queries\1.3.0\codeql-suites\python-security-extended.qls` |
+| CodeQL | `D:\Tools\codeql-2.27.6\codeql\codeql.exe`，2.27.6，已加入用户 PATH |
+| CodeQL 查询套件 | 由 2.27.6 bundle 自带；使用 `python-security-extended.qls` |
 | Docker CLI | `C:\Program Files\Docker\Docker\resources\bin\docker.exe`，已加入用户 PATH |
 | Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
 | WSL Ubuntu | 存在，但当前主流程可不用手动开 Ubuntu |
@@ -33,3 +33,5 @@ python scripts/check_env.py
 - Rethink 功能测试必须在 Docker 的 Linux 容器里跑；不要直接在 Windows 主机执行生成代码。
 - Docker 的程序本体仍在 `C:\Program Files\Docker`（约 3.95 GB）；镜像/容器数据已迁到 `D:\Docker\wsl`。
 - `DEEPSEEK_API_KEY` 不要写入仓库；使用 `.env` 或用户环境变量。
+
+

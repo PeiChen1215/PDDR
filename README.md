@@ -1,4 +1,4 @@
-# PDDR — Prediction–Detection Discrepancy Repair
+﻿# PDDR — Prediction–Detection Discrepancy Repair
 
 **预测—检测差异修复**  
 面向 LLM 安全代码生成的函数级研究原型。
@@ -25,7 +25,7 @@
 | 项 | 路径/值 |
 |---|---|
 | Python | `C:\Users\MR\AppData\Local\Programs\Python\Python314\python.exe` |
-| CodeQL | `D:\Tools\codeql`，2.19.1，已加入用户 PATH |
+| CodeQL | `D:\Tools\codeql-2.27.6\codeql`，2.27.6，已加入用户 PATH（旧 2.19.1 保留） |
 | Docker CLI | `C:\Program Files\Docker\Docker\resources\bin`，已加入用户 PATH |
 | Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
 | 8030 参考仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
@@ -112,3 +112,4 @@ python scripts/audit_data.py
 2. 跑 20 题 base pool，统计“功能通过 + 安全失败”数量；
 3. 如果 ≥8，做小规模 Exp A/B；
 4. 根据 MVP 结果决定是否扩到 40–60 题、加第二检测器、oracle/random H、token-matched 对照。
+

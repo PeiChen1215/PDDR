@@ -1,4 +1,4 @@
-"""Check the local PDDR MVP environment.
+﻿"""Check the local PDDR MVP environment.
 
 Run from the repository root:
     python scripts/check_env.py
@@ -55,7 +55,7 @@ def main() -> int:
 
     codeql = find_bin(
         "codeql",
-        os.environ.get("CODEQL_BIN", r"D:\Tools\codeql\codeql.exe"),
+        os.environ.get("CODEQL_BIN", r"D:\Tools\codeql-2.27.6\codeql\codeql.exe"),
     )
     print(f"CodeQL: {codeql or 'NOT FOUND'}")
     if codeql:
@@ -96,3 +96,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -1,4 +1,4 @@
-# PDDR 文档索引
+﻿# PDDR 文档索引
 
 | 文件 | 内容 |
 |---|---|
@@ -13,7 +13,7 @@
 当前状态：
 
 - 研究设计已收敛到函数级、单轮、双主 RQ（预防 + 修复）；
-- CodeQL 2.19.1 已安装到 `D:\Tools\codeql`；
+- CodeQL 2.27.6 已安装到 `D:\Tools\codeql-2.27.6\codeql`；旧 2.19.1 保留在 `D:\Tools\codeql`；
 - Docker 数据盘已迁到 `D:\Docker\wsl`；
 - 待设置 `DEEPSEEK_API_KEY`；
 - 原始数据已下载：SecCodePLT 1,345 + Rethink 1,201 测试；CodeQL 覆盖 771、17 CWE；
@@ -23,3 +23,4 @@
 - 待 20 题审计后的 base pool。
 
 **规则：** 当前阶段文档只用 Markdown，不生成/不交付 docx。
+

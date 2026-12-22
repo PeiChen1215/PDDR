@@ -1,4 +1,4 @@
-project: PDDR
+﻿project: PDDR
 version: "0.1"
 
 model:
@@ -27,7 +27,7 @@ prediction:
   require_json: true
 
 detection:
-  codeql_version: "2.19.1"
+  codeql_version: "2.27.6"
   query_suite: python-security-extended
   second_detector: null   # later: semgrep/bandit
 
@@ -49,7 +49,9 @@ evaluation:
 
 runtime:
   sandbox: docker
-  codeql_bin: D:\Tools\codeql\codeql.exe
+  codeql_bin: D:\Tools\codeql-2.27.6\codeql\codeql.exe
   docker_bin: C:\Program Files\Docker\Docker\resources\bin\docker.exe
   repo_8030: D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen
   rethink_dir: D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval
+
+
