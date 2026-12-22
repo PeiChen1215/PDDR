@@ -1,9 +1,23 @@
 # 报告目录
 
-后续实验报告全部用 `.md`：
+## 当前保留的报告
 
-- `mvp_report.md`：20 题 MVP 的可行性结论；
-- `exp_a_report.md`：预防实验；
-- `exp_b_report.md`：修复实验；
-- `analysis.md`：状态分布、token、失败案例；
-- `thesis/`：后续论文/毕设草稿。
+- `clean_57.md`：57 题受控子集的筛选说明；
+- `vanilla_smoke_57_nothink_codeql.md`：57 题 thinking disabled + CodeQL 结果；
+- `redos_manual_review.md`：3 个 CWE-1333 命中的人工复核；
+- `sec_1305_dataset_harness.md`：完整 SecCodePLT 主数据集与 harness 说明。
+
+## 实验记录归档
+
+- `archive/pilot50_codeql_default.md`
+- `archive/pilot50_codeql_harness.md`
+- `archive/pilot50_patched_codeql_and_rethink.md`
+- `archive/pilot200_codeql_and_rethink.md`
+- `archive/vanilla_smoke_flash.md`
+- `archive/vanilla_smoke_nothink_codeql.md`
+- `archive/vanilla_smoke_run2.md`
+- `archive/vanilla_smoke_temp07.md`
+
+这些归档报告对应的旧运行目录已清理；保留报告仅作为实验记录。
+
+后续论文与正式实验报告继续使用 `.md`。
