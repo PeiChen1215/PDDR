@@ -1,0 +1,112 @@
+# PDDR — Prediction–Detection Discrepancy Repair
+
+**预测—检测差异修复**  
+面向 LLM 安全代码生成的函数级研究原型。
+
+本仓库用于先做一个 20 题左右的函数级最小 MVP，验证以下流程是否成立：
+
+```text
+任务/上下文
+  → 生成前结构化漏洞预测 H
+  → 生成代码
+  → CodeQL 检测 D
+  → 功能测试
+  → 比较 H 与 D
+  → 按差异状态构造修复反馈
+  → 修复后再检测
+```
+
+当前阶段：**骨架 + 环境已就绪 + 待配置 DEEPSEEK_API_KEY / 待 20 题 base pool**。
+
+---
+
+## 当前环境
+
+| 项 | 路径/值 |
+|---|---|
+| Python | `C:\Users\MR\AppData\Local\Programs\Python\Python314\python.exe` |
+| CodeQL | `D:\Tools\codeql`，2.19.1，已加入用户 PATH |
+| Docker CLI | `C:\Program Files\Docker\Docker\resources\bin`，已加入用户 PATH |
+| Docker Desktop | 运行中；Linux containers；WSL 数据在 `D:\Docker\wsl` |
+| 8030 参考仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
+| Rethink 功能测试 | `D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval` |
+| DeepSeek API | 需要设置 `DEEPSEEK_API_KEY`，目前未设置 |
+
+---
+
+## 目录结构
+
+```text
+PDDR/
+  README.md
+  docs/                 研究设计、MVP、数据测试、查新报告
+  configs/              MVP 配置
+  prompts/              predictor/generator/repair 模板
+  src/pddr/             系统代码
+  scripts/              check_env、数据准备、运行脚本
+  data/                 raw / processed / tests / mvp
+  runs/                 实验输出（git 忽略）
+  reports/              MVP 与实验报告（Markdown）
+  tests/                单元测试
+```
+
+---
+
+## 快速开始
+
+先重开 VSCode 终端，使 PATH 更新生效：
+
+```powershell
+codeql version
+docker version
+docker info --format "{{.OSType}}"
+```
+
+创建并安装 Python 环境：
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -e .
+```
+
+配置 API key（PowerShell 示例；不要把 key 写入仓库）：
+
+```powershell
+$env:DEEPSEEK_API_KEY = "你的 key"
+```
+
+或写入用户环境变量后重启终端：
+
+```powershell
+[Environment]::SetEnvironmentVariable("DEEPSEEK_API_KEY", "你的 key", "User")
+```
+
+检查环境：
+
+```powershell
+python scripts/check_env.py
+```
+
+当前实测：CodeQL、Docker、8030 仓库、Rethink 仓库均 OK；仅 `DEEPSEEK_API_KEY` 未设置，所以 `check_env.py` 当前返回 `NOT READY`。
+
+---
+
+## 当前不做的事
+
+- 不做 n 轮修复；
+- 不做仓库级；
+- 不做跨模型；
+- 不做 C/MISRA；
+- 不做完整第二检测器；
+- 不锁 8030 数据集；MVP 先用 SecCodePLT + Rethink 测试，原因是有功能测试。
+
+---
+
+## 后续
+
+1. 拿到 `DEEPSEEK_API_KEY`；
+2. 跑 20 题 base pool，统计“功能通过 + 安全失败”数量；
+3. 如果 ≥8，做小规模 Exp A/B；
+4. 根据 MVP 结果决定是否扩到 40–60 题、加第二检测器、oracle/random H、token-matched 对照。

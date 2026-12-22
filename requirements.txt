@@ -1,0 +1,10 @@
+# Core
+openai>=1.60
+pyyaml>=6.0
+jsonschema>=4.20
+requests>=2.32
+rich>=13.0
+python-dotenv>=1.0
+
+# Testing
+pytest>=8.0
