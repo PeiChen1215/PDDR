@@ -20,14 +20,14 @@
 
 ### 当前关键发现
 
-50 题（`data/mvp/candidates_50.jsonl`）用 CodeQL 2.27.6 默认 threat model 扫描 ground truth vulnerable code：
+50 题（`data/mvp/candidates_50.jsonl`）用 CodeQL 2.27.6 扫描 ground truth vulnerable code：
 
 ```text
-target CWE detected: 0/50 (0%)
-any CWE detected:    1/50 (2%)
+默认 threat model:          target 0/50, any 1/50
+自动 Flask harness:         target 20/50, any 39/50
 ```
 
-默认配置对孤立函数几乎无法提供 D，因此后续要么加统一 harness，要么使用 Rethink 测试/自定义查询。详见 [reports/pilot50_codeql_default.md](reports/pilot50_codeql_default.md)。
+默认配置对孤立函数几乎无法提供 D；自动 harness 能显著提高检出，但仍有 30/50 target 未命中。详见 [reports/pilot50_codeql_default.md](reports/pilot50_codeql_default.md) 与 [reports/pilot50_codeql_harness.md](reports/pilot50_codeql_harness.md)。
 
 ---
 
