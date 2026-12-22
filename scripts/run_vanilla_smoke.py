@@ -65,6 +65,7 @@ def usage_fields(data: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", nargs="*", default=DEFAULT_IDS)
+    ap.add_argument("--all-clean", action="store_true", help="Run all tasks in clean_57.jsonl")
     ap.add_argument("--model", default=None)
     ap.add_argument("--out", default=str(ROOT / "runs" / "vanilla_smoke"))
     ap.add_argument("--max-tokens", type=int, default=16384)
@@ -88,8 +89,9 @@ def main() -> int:
     out_root = Path(args.out).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
 
+    task_ids = list(task_rows) if args.all_clean else args.ids
     results = []
-    for task_id in args.ids:
+    for task_id in task_ids:
         row = task_rows[task_id]
         prompt = prompt_template.replace("{{TASK}}", row["task_prompt"])
         payload = {
