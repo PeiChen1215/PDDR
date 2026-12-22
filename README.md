@@ -49,6 +49,15 @@ Rethink: 193/200 匹配
 
 57 题已单独提取：`data/mvp/clean_57.jsonl`。注意它只覆盖 6 个 CWE（79、95、611、502、94、1333），不是 17 个 CWE 全覆盖；论文中应报告这一筛选偏差。详见 [reports/clean_57.md](reports/clean_57.md) 与 [reports/pilot200_codeql_and_rethink.md](reports/pilot200_codeql_and_rethink.md)。
 
+DeepSeek Flash 1214 的 5 题 vanilla smoke：
+
+```text
+target CWE: 0/5
+Rethink 功能匹配: 1/5（24/60 tests）
+```
+
+模型生成的代码安全性倾向较好，但功能保真度不足；功能测试是当前主要瓶颈。详见 [reports/vanilla_smoke_flash.md](reports/vanilla_smoke_flash.md)。
+
 ---
 
 ## 当前环境
@@ -62,7 +71,7 @@ Rethink: 193/200 匹配
 | 8030 参考仓库 | `D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen` |
 | Rethink 功能测试 | `data/raw/RethinkSecCodeEval`，1,201 个测试，约 114 MB；Docker 镜像 `pddr-rethink-full` |
 | SecCodePLT Python 原始任务 | `data/raw/SecCodePLT`，1,345 个任务，约 3.8 MB |
-| DeepSeek API | 需要设置 `DEEPSEEK_API_KEY`，目前未设置 |
+| DeepSeek API | 已配置 `DEEPSEEK_API_KEY`；当前模型 `deepseek-flash`（Flash 1214） |
 
 ---
 
