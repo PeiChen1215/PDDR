@@ -153,6 +153,28 @@ python scripts/generate_harnesses.py `
   --manifest runs/codeql/sec_1305_harness/manifest.json
 ```
 
+运行完整 vanilla pipeline（生成代码 + 生成 harness + CodeQL）：
+
+```powershell
+python scripts/run_full_vanilla_pipeline.py
+```
+
+先跑 5 题 smoke：
+
+```powershell
+python scripts/run_full_vanilla_pipeline.py --limit 5 --out runs\vanilla_full_smoke
+```
+
+脚本默认：
+
+```text
+dataset: data/processed/sec_1305.jsonl
+model: deepseek-flash
+thinking: disabled
+temperature: 0.7
+max_tokens: 16384
+```
+
 ## 清理记录
 
 已清理：
