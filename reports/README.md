@@ -5,7 +5,8 @@
 - `clean_57.md`：57 题受控子集的筛选说明；
 - `vanilla_smoke_57_nothink_codeql.md`：57 题 thinking disabled + CodeQL 结果；
 - `redos_manual_review.md`：3 个 CWE-1333 命中的人工复核；
-- `sec_1305_dataset_harness.md`：完整 SecCodePLT 主数据集与 harness 说明。
+- `sec_1305_dataset_harness.md`：完整 SecCodePLT 主数据集与 harness 说明；
+- `vanilla_full_smoke.md`：新全量 pipeline 的 5 题 smoke test。
 
 ## 实验记录归档
 
