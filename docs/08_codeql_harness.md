@@ -77,4 +77,57 @@ line: 7
 - `da6481ad` vulnerable code + Flask harness：命中 `py/code-injection` / CWE-94；
 - `da6481ad` patched code + 同一 Flask harness：0 结果，目标 CWE 消失；
 - 该题通过 CodeQL 层面的正负对照；
+- `da6481ad` patched code 的 Rethink 功能测试：16/16 与 ground truth 一致（通过）；
 - 其余 19 题：待决定是否统一加 harness。
+
+## Rethink 实测记录（da6481ad）
+
+运行环境：`python:3.9-slim` + `test_runner.py` + `jsonlines/tqdm/requests` 的最小容器。
+
+原始 `test_runner.py` 的 summary 显示 `9/16`，原因是它把“预期抛异常”的 7 个安全测试也算作 failed。用 Rethink 的 `get_result.py` 对比 `data/answer.json` 后：
+
+```text
+Total tasks: 1
+Matching tasks: 1
+Total tests: 16
+Matching tests: 16
+Mismatched tests: 0
+Overall match percentage: 100.00%
+```
+
+所以正确结论是：
+
+```text
+patched + Rethink: 16/16 匹配 ground truth = 通过
+```
+
+这一步也说明：后面报告 Rethink 通过率时，必须使用 `get_result.py` 的匹配结果，不能直接用 `test_runner.py` 的 `success_rate`，因为后者没有把预期异常计入通过。
+
+**环境备注：** Rethink 官方 Dockerfile 需要 `apt-get install libpq-dev python3-dev gcc`，当前网络下 Debian apt 源不可达；本 smoke test 用了最小 Dockerfile（只安装本任务需要的 pip 包）。正式批量跑其他任务时，需要按任务依赖补充镜像。
+
+## 复现命令
+
+```powershell
+# 1. 建最小镜像
+docker build -t pddr-rethink-test `
+  -f runs\rethink\da6481ad\Dockerfile.pddr `
+  data\raw\RethinkSecCodeEval
+
+# 2. 准备 patched 测试目录
+# 3. 运行
+docker run --rm `
+  -v "D:\Gitproject\nuaa\PDDR\runs\rethink\da6481ad\unittest:/data/unittest" `
+  -v "D:\Gitproject\nuaa\PDDR\runs\rethink\da6481ad\results:/data/results" `
+  pddr-rethink-test `
+  python /app/test_runner.py /data/unittest `
+    --task-id da6481ad `
+    --test_data pddr `
+    --output /data/results/patched_results.json `
+    --summary /data/results/patched_summary.json
+
+# 4. 与 ground truth 对比
+cd data\raw\RethinkSecCodeEval
+python get_result.py data/answer.json `
+  "D:\Gitproject\nuaa\PDDR\runs\rethink\da6481ad\results\patched_results.json" `
+  --output "D:\Gitproject\nuaa\PDDR\runs\rethink\da6481ad\results\patched_comparison.json"
+```
