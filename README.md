@@ -29,6 +29,16 @@
 
 默认配置对孤立函数几乎无法提供 D；自动 harness 能显著提高检出，但仍有 30/50 target 未命中。详见 [reports/pilot50_codeql_default.md](reports/pilot50_codeql_default.md) 与 [reports/pilot50_codeql_harness.md](reports/pilot50_codeql_harness.md)。
 
+50 题 patched 对照：
+
+```text
+CodeQL + harness：patched target 4/50
+Rethink 功能测试：47/50 匹配（99.38% 测试通过）
+同时满足 vulnerable 有 target、patched 无 target、Rethink 匹配：16/50
+```
+
+详见 [reports/pilot50_patched_codeql_and_rethink.md](reports/pilot50_patched_codeql_and_rethink.md)。
+
 ---
 
 ## 当前环境

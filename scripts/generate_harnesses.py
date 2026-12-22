@@ -27,6 +27,7 @@ def main() -> int:
     ap.add_argument("--candidates", default=str(DEFAULT_CANDIDATES))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
+    ap.add_argument("--field", default="vulnerable_full", choices=["vulnerable_full", "patched_full"])
     args = ap.parse_args()
 
     rows = [
@@ -40,7 +41,7 @@ def main() -> int:
     skipped = []
 
     for row in rows:
-        code = row["ground_truth"]["vulnerable_full"]
+        code = row["ground_truth"][args.field]
         try:
             tree = ast.parse(code)
             func = next(
