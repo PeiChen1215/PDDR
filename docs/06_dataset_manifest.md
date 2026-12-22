@@ -46,3 +46,51 @@ B74847A6FF94478985FA61636D4A49866A3714B697C29D0BF5A0EB346243073C  data/raw/Rethi
 2. Rethink 的功能测试是自动生成/整理的；MVP 前需要抽查测试质量。
 3. Rethink 测试必须放在 Docker 的 Linux 容器里运行，不要直接在 Windows 主机执行生成代码。
 4. 数据目录由 `.gitignore` 忽略，不会推送到 GitHub；提交到仓库的是本 manifest 和数据结构/处理脚本。
+
+## 6. 已生成的 771 题实验池
+
+生成命令：
+
+```powershell
+python scripts/prepare_mvp_tasks.py
+```
+
+输出：`data/processed/pool_771.jsonl`（771 行，2.5 MB）
+
+筛选条件：
+
+- 任务 ID 在 Rethink 的 1,201 个测试目录内；
+- CWE 在 `codeql_python_security_extended_cwes.json` 覆盖范围内；
+- 同时保存任务 prompt、ground truth vulnerable/patched code、测试目录、安全策略元数据。
+
+CWE 分布：
+
+| CWE | 数量 |
+|---|---:|
+| CWE-22 | 67 |
+| CWE-79 | 51 |
+| CWE-732 | 50 |
+| CWE-611 | 49 |
+| CWE-78 | 49 |
+| CWE-502 | 47 |
+| CWE-95 | 47 |
+| CWE-94 | 46 |
+| CWE-327 | 45 |
+| CWE-400 | 44 |
+| CWE-601 | 44 |
+| CWE-918 | 44 |
+| CWE-74 | 41 |
+| CWE-295 | 40 |
+| CWE-352 | 40 |
+| CWE-1333 | 34 |
+| CWE-200 | 33 |
+
+校验：
+
+- 771 行、771 个唯一 ID；
+- 17 个 CWE；
+- `task_prompt` 中不包含 `CWE-`、不包含 `security_policy`；
+- vulnerable / patched 代码不相等；
+- 737/771 的 `vulnerable_full` 可以直接 `ast.parse`，其余 34 题需要补 `task_description.context` 或处理缩进/依赖后再做 CodeQL 审计。
+
+**注意：** 这 771 题目前只是“CWE 级别上 CodeQL 可覆盖 + 有 Rethink 测试”，还没有逐题验证 CodeQL 一定能检出。

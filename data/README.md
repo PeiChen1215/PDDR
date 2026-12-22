@@ -13,9 +13,16 @@
 data/raw/SecCodePLT/seccodeplt_src.json        # 1,345 个 Python 任务
 data/raw/RethinkSecCodeEval/                   # 1,201 个功能测试 + answer.json
 data/raw/cwe_official/                         # CWE 列表
+data/processed/pool_771.jsonl                  # 筛选后的 771 题实验池
 ```
 
 详细来源、commit、校验和：[docs/06_dataset_manifest.md](../docs/06_dataset_manifest.md)。
+
+生成 771 池：
+
+```powershell
+python scripts/prepare_mvp_tasks.py
+```
 
 当前数据决策：
 

@@ -16,6 +16,7 @@
 - Docker 数据盘已迁到 `D:\Docker\wsl`；
 - 待设置 `DEEPSEEK_API_KEY`；
 - 原始数据已下载：SecCodePLT 1,345 + Rethink 1,201 测试；CodeQL 覆盖 771、17 CWE；
+- `data/processed/pool_771.jsonl` 已生成；
 - 8030 的 867/1,071 版本差异不作为当前主池阻塞项；
 - 待 20 题 MVP 候选与 base pool。
 

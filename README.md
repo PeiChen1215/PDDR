@@ -91,7 +91,7 @@ python scripts/check_env.py
 python scripts/audit_data.py
 ```
 
-当前实测：CodeQL、Docker、8030 仓库、Rethink 仓库均 OK；仅 `DEEPSEEK_API_KEY` 未设置，所以 `check_env.py` 当前返回 `NOT READY`。数据审计结果：SecCodePLT 1,345、Rethink 1,201 测试、CodeQL 覆盖 771 题 / 17 CWE。
+当前实测：CodeQL、Docker、8030 仓库、Rethink 仓库均 OK；仅 `DEEPSEEK_API_KEY` 未设置，所以 `check_env.py` 当前返回 `NOT READY`。数据审计结果：SecCodePLT 1,345、Rethink 1,201 测试、CodeQL 覆盖 771 题 / 17 CWE。`data/processed/pool_771.jsonl` 已生成。
 
 ---
 
