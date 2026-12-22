@@ -14,7 +14,8 @@ model:
 data:
   source: seccodeplt_rethink
   task_pool: data/processed/pool_771.jsonl
-  # 20-task pilot; filled after pool audit
+  candidate_list: data/mvp/candidates.jsonl
+  # 20-task pilot; filled after candidate audit
   task_list: data/mvp/tasks.jsonl
   max_tasks: 20
   require_functional_test: true

@@ -8,6 +8,7 @@
 | [04_prior_art.md](04_prior_art.md) | 系统查新报告 |
 | [05_environment.md](05_environment.md) | 本地环境、路径与检查命令 |
 | [06_dataset_manifest.md](06_dataset_manifest.md) | 已下载数据、来源 commit、校验和与数量核对 |
+| [07_mvp_candidates.md](07_mvp_candidates.md) | 20 题 MVP 候选集与抽样策略 |
 
 当前状态：
 
@@ -17,7 +18,8 @@
 - 待设置 `DEEPSEEK_API_KEY`；
 - 原始数据已下载：SecCodePLT 1,345 + Rethink 1,201 测试；CodeQL 覆盖 771、17 CWE；
 - `data/processed/pool_771.jsonl` 已生成；
+- 20 题 MVP 候选集 `data/mvp/candidates.jsonl` 已生成，待 CodeQL/Rethink 审计；
 - 8030 的 867/1,071 版本差异不作为当前主池阻塞项；
-- 待 20 题 MVP 候选与 base pool。
+- 待 20 题审计后的 base pool。
 
 **规则：** 当前阶段文档只用 Markdown，不生成/不交付 docx。
