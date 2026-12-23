@@ -223,6 +223,25 @@ runs\h_full_1305\
   raw\
 ```
 
+生成 G2（注入 top-3 H）并跑 CodeQL：
+
+```powershell
+python scripts\run_g2_pipeline.py `
+  --h-file runs\h_full_1305\hypotheses.jsonl `
+  --out runs\g2_full_1305
+```
+
+H top-3 为空时，脚本自动使用 `generator_vanilla.md`。
+
+先跑 5 题 G2 smoke：
+
+```powershell
+python scripts\run_g2_pipeline.py `
+  --ids c9225fbf 875357f6 bc1e0897 476051af 47ec3bb4 `
+  --h-file runs\h_smoke_5\hypotheses.jsonl `
+  --out runs\g2_smoke_5
+```
+
 脚本默认：
 
 ```text

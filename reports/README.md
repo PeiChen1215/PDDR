@@ -7,7 +7,8 @@
 - `redos_manual_review.md`：3 个 CWE-1333 命中的人工复核；
 - `sec_1305_dataset_harness.md`：完整 SecCodePLT 主数据集与 harness 说明；
 - `vanilla_full_smoke.md`：新全量 pipeline 的 5 题 smoke test；
-- `vanilla_full_1305_codeql.md`：完整 1,305 题 vanilla + CodeQL 结果。
+- `vanilla_full_1305_codeql.md`：完整 1,305 题 vanilla + CodeQL 结果；
+- `h_g2_smoke_5.md`：5 题 H → G2 → CodeQL smoke。
 
 ## 实验记录归档
 
