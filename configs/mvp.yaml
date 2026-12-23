@@ -1,4 +1,4 @@
-﻿project: PDDR
+project: PDDR
 version: "0.1"
 
 model:
@@ -23,8 +23,8 @@ data:
   require_codeql_finding: false
 
 prediction:
-  top_k: 3
-  inject_k: 2
+  top_k: 5
+  inject_k: 3
   require_json: true
 
 detection:
