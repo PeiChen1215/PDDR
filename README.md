@@ -48,6 +48,18 @@ runs/codeql/sec_1305_harness/manifest.json
 
 当前 harness 基于 ground truth 的 `vulnerable_full` 生成。模型生成代码后，需要对模型代码重新生成 harness。
 
+完整 1,305 题 vanilla + CodeQL 已跑完：
+
+```text
+生成：1,305/1,305
+target：75/1,305 = 5.75%
+CodeQL 支持子集 target：75/827 = 9.07%
+any：671/1,305 = 51.42%
+total_tokens：550,167
+```
+
+`any` 包含大量 non-target finding，不能当作漏洞率；75 个 target 中也有人工复核疑似误报。详见 [reports/vanilla_full_1305_codeql.md](reports/vanilla_full_1305_codeql.md)。
+
 ## 保留的 57 题受控子集
 
 ```text
