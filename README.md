@@ -1,4 +1,4 @@
-﻿# PDDR — Prediction–Detection Discrepancy Repair
+# PDDR — Prediction–Detection Discrepancy Repair
 
 **预测—检测差异修复**  
 面向 LLM 安全代码生成的函数级研究原型。
@@ -108,6 +108,11 @@ predictor_temperature: 0.7
 generator_temperature: 0.7
 repair_temperature: 0.7
 max_tokens: 32768
+
+prediction:
+  top_k: 5
+  inject_k: 3
+  empty_h_policy: vanilla
 ```
 
 ## 当前环境

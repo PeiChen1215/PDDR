@@ -25,6 +25,7 @@ data:
 prediction:
   top_k: 5
   inject_k: 3
+  empty_h_policy: vanilla
   require_json: true
 
 detection:
