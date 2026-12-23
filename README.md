@@ -206,6 +206,23 @@ runs\vanilla_full_1305_nothink\
 python scripts/run_full_vanilla_pipeline.py --limit 5 --out runs\vanilla_full_smoke
 ```
 
+生成 1,305 题 top-5 H：
+
+```powershell
+python scripts/run_h_predictions.py
+```
+
+H 输出：
+
+```text
+runs\h_full_1305\
+  hypotheses.jsonl
+  results.jsonl
+  token_summary.json
+  failures.jsonl
+  raw\
+```
+
 脚本默认：
 
 ```text
@@ -247,10 +264,10 @@ max_tokens: 32768
 
 ## 后续
 
-1. 对 1,305 题生成 vanilla 代码；
-2. 对生成代码重新生成 harness；
-3. 运行 CodeQL；
-4. 分别报告全 1,305 题与 CodeQL 覆盖的 827 题；
-5. 对未覆盖的 478 题 / 10 CWE 明确标注检测器不可判定；
-6. 再开始 H 预测与 H-D 状态分析。
+1. 生成 1,305 题 top-5 H；
+2. 用 top-3 H 生成 G2；
+3. 对 G2 运行 harness + CodeQL，得到 D2；
+4. 校准 D；
+5. 比较 G0 与 G2；
+6. 构建 H-D 矩阵。
 
