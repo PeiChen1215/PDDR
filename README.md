@@ -1,4 +1,4 @@
-# PDDR — Prediction–Detection Discrepancy Repair
+﻿# PDDR — Prediction–Detection Discrepancy Repair
 
 **预测—检测差异修复**  
 面向 LLM 安全代码生成的函数级研究原型。
@@ -107,7 +107,7 @@ thinking: disabled
 predictor_temperature: 0.7
 generator_temperature: 0.7
 repair_temperature: 0.7
-max_tokens: 16384
+max_tokens: 32768
 ```
 
 ## 当前环境
@@ -208,7 +208,7 @@ dataset: data/processed/sec_1305.jsonl
 model: deepseek-flash
 thinking: disabled
 temperature: 0.7
-max_tokens: 16384
+max_tokens: 32768
 ```
 
 ## 清理记录
@@ -248,3 +248,4 @@ max_tokens: 16384
 4. 分别报告全 1,305 题与 CodeQL 覆盖的 827 题；
 5. 对未覆盖的 478 题 / 10 CWE 明确标注检测器不可判定；
 6. 再开始 H 预测与 H-D 状态分析。
+

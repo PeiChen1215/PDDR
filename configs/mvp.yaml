@@ -10,7 +10,7 @@ model:
   predictor_temperature: 0.7
   generator_temperature: 0.7
   repair_temperature: 0.7
-  max_tokens: 16384
+  max_tokens: 32768
 
 data:
   source: seccodeplt_full
@@ -54,6 +54,7 @@ runtime:
   docker_bin: C:\Program Files\Docker\Docker\resources\bin\docker.exe
   repo_8030: D:\Gitproject\nuaa\_work\repos\LLM-Safe-Code-Gen
   rethink_dir: D:\Gitproject\nuaa\_work\repos\RethinkSecCodeEval
+
 
 
 

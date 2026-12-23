@@ -1,4 +1,4 @@
-"""Run the full 1,305-task vanilla PDDR evaluation.
+﻿"""Run the full 1,305-task vanilla PDDR evaluation.
 
 Stages:
 1. generate: call DeepSeek Flash (thinking disabled) for each task;
@@ -330,7 +330,7 @@ def main() -> int:
     parser.add_argument("--ids", nargs="*", default=None)
     parser.add_argument("--model", default=None)
     parser.add_argument("--temperature", type=float, default=0.7)
-    parser.add_argument("--max-tokens", type=int, default=16384)
+    parser.add_argument("--max-tokens", type=int, default=32768)
     parser.add_argument("--api-retries", type=int, default=3)
     parser.add_argument("--sleep", type=float, default=0.5)
     parser.add_argument("--overwrite", action="store_true")
@@ -395,3 +395,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
