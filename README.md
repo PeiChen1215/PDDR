@@ -242,6 +242,30 @@ python scripts\run_g2_pipeline.py `
   --out runs\g2_smoke_5
 ```
 
+运行完整实验（H → G2 → CodeQL → 原始 G0/G2 对比）：
+
+```powershell
+python scripts\run_full_experiment.py
+```
+
+整夜运行并保存日志：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_full_experiment_overnight.ps1
+```
+
+完整实验输出：
+
+```text
+runs\h_full_1305\
+runs\g2_full_1305\
+runs\full_experiment_1305\
+  summary.json
+  overnight.log
+```
+
+注意：`summary.json` 中的 G0/G2 对比仍是 raw CodeQL 诊断；D 人工校准后再做最终统计和 H-D 矩阵。
+
 脚本默认：
 
 ```text
