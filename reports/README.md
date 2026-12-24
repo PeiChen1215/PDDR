@@ -9,7 +9,8 @@
 - `vanilla_full_smoke.md`：新全量 pipeline 的 5 题 smoke test；
 - `vanilla_full_1305_codeql.md`：完整 1,305 题 vanilla + CodeQL 结果；
 - `h_g2_smoke_5.md`：5 题 H → G2 → CodeQL smoke；
-- `full_experiment_1305.md`：完整 1,305 题 H → G2 → CodeQL 实验记录。
+- `full_experiment_1305.md`：完整 1,305 题 H → G2 → CodeQL 实验记录；
+- `g2_target_manual_review.md`：G2 92 个 target finding 的人工静态复核。
 
 ## 实验记录归档
 

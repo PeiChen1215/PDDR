@@ -70,7 +70,7 @@ G0 raw any：671 → G2 raw any：674
 G2 缺失：d2026de7（32k token 截断，harness 无法解析）
 ```
 
-raw target/any 不能当作最终结论；CWE-22/CWE-78 的 raw target 上升明显，但这两类当前存在 CodeQL 误报，需要先校准 D。详见 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
+raw target/any 不能当作最终结论；CWE-22/CWE-78 的 raw target 上升明显，但这两类当前存在 CodeQL 误报，需要先校准 D。人工复核见 [reports/g2_target_manual_review.md](reports/g2_target_manual_review.md)，完整实验见 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
 
 ## 保留的 57 题受控子集
 
