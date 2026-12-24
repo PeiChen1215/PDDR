@@ -10,7 +10,8 @@
 - `vanilla_full_1305_codeql.md`：完整 1,305 题 vanilla + CodeQL 结果；
 - `h_g2_smoke_5.md`：5 题 H → G2 → CodeQL smoke；
 - `full_experiment_1305.md`：完整 1,305 题 H → G2 → CodeQL 实验记录；
-- `g2_target_manual_review.md`：G2 92 个 target finding 的人工静态复核。
+- `g2_target_manual_review.md`：G2 92 个 target finding 的人工静态复核；
+- `harness_false_positive_analysis.md`：harness 对 any/XSS 误报的影响分析。
 
 ## 实验记录归档
 
