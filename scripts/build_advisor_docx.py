@@ -23,14 +23,14 @@ OUTPUT = ROOT / "reports" / "PDDR_阶段性研究汇报_导师版.docx"
 BODY_FONT = "宋体"
 CODE_FONT = "Consolas"
 BODY_SIZE = 12
-RED = RGBColor(0xC0, 0x00, 0x00)
-DARK_RED = RGBColor(0x8B, 0x00, 0x00)
-DARK_BLUE = RGBColor(0x1F, 0x4E, 0x79)
+RED = RGBColor(0x00, 0x00, 0x00)
+DARK_RED = RGBColor(0x00, 0x00, 0x00)
+DARK_BLUE = RGBColor(0x00, 0x00, 0x00)
 GRAY = RGBColor(0x66, 0x66, 0x66)
 BLACK = RGBColor(0x00, 0x00, 0x00)
-TABLE_HEADER_FILL = "F2DCDB"
+TABLE_HEADER_FILL = "E7E6E6"
 CODE_FILL = "F7F7F7"
-CALLOUT_FILL = "FFF2CC"
+CALLOUT_FILL = "F2F2F2"
 
 H1_MAP = {
     "0. 一句话总结": "核心结论",
@@ -88,7 +88,7 @@ def set_paragraph_shading(paragraph, fill: str) -> None:
     ppr.append(shd)
 
 
-def set_paragraph_left_border(paragraph, color: str = "C00000", size: int = 18) -> None:
+def set_paragraph_left_border(paragraph, color: str = "7F7F7F", size: int = 18) -> None:
     ppr = paragraph._p.get_or_add_pPr()
     pbdr = OxmlElement("w:pBdr")
     left = OxmlElement("w:left")
@@ -298,7 +298,7 @@ def build() -> None:
     lines = SOURCE.read_text(encoding="utf-8").splitlines()
     title = lines[0].lstrip("# ").strip()
     # Metadata lines are not needed as ordinary body paragraphs.
-    body_start = next(i for i, line in enumerate(lines) if line.strip().startswith("## 0."))
+    body_start = next(i for i, line in enumerate(lines) if line.strip().startswith("## "))
     body_lines = lines[body_start:]
 
     document = Document()
@@ -343,21 +343,20 @@ def build() -> None:
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(4)
     run = p.add_run(title)
-    set_run_font(run, size=22, bold=True, color=DARK_RED)
+    set_run_font(run, size=20, bold=True, color=BLACK)
 
     p = document.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(10)
-    run = p.add_run("Prediction–Detection Discrepancy Repair")
+    run = p.add_run("阶段性研究汇报")
     set_run_font(run, size=12, color=GRAY)
 
     for text in (
         "汇报人：____________________        汇报日期：2026-12-25",
-        "研究主题：LLM 安全代码生成中的预测—检测差异与修复",
-        "当前阶段：已完成 H 预测、G0/G2、Harness V2、多工具 D 和人工复核",
-        "后续任务：H-D 矩阵、H-D 路由修复和 repair 实验",
+        "研究主题：基于预测—检测差异的 LLM 安全代码生成与修复",
+        "当前阶段：已完成主要实验平台与阶段性复核，正在进入 H-D 矩阵和路由修复阶段",
     ):
         p = document.add_paragraph()
         p.paragraph_format.first_line_indent = Pt(0)

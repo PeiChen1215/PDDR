@@ -35,6 +35,8 @@
 - `archive/vanilla_full_1305_codeql.md`
 - `archive/h_g2_smoke_5.md`
 - `archive/g2_target_manual_review.md`
+- `archive/advisor_briefing_detailed_2026-12-24.md`
+- `archive/PDDR_阶段性研究汇报_导师版_详细版.docx`
 
 ## 说明
 
