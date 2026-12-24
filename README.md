@@ -49,26 +49,33 @@ runs/codeql/sec_1305_harness/manifest.json
 
 当前 harness 基于 ground truth 的 `vulnerable_full` 生成。模型生成代码后，需要对模型代码重新生成 harness。
 
-完整 1,305 题 vanilla + raw CodeQL 已跑完：
+完整 1,305 题 vanilla + Harness V2 CodeQL 已跑完：
 
 ```text
 生成：1,305/1,305
-D_positive：671 / 1,305
-D_finding_count：1,292
+D_positive：391 / 1,305
+D_finding_count：917
 total_tokens：550,167
 ```
 
-完整 H → G2 → raw CodeQL 也已跑完：
+完整 H → G2 → Harness V2 CodeQL 也已跑完：
 
 ```text
 H：1,305/1,305，全部 top-3 非空
-G2：1,305 生成；CodeQL 1,304/1,305
-G0 D_positive：671 → G2 D_positive：674
-G0 D_finding_count：1,292 → G2 D_finding_count：1,709
+G2：1,305 生成；H2 CodeQL 1,304/1,305
+G0 H2 D_positive：391 → G2 H2 D_positive：409
+G0 H2 D_finding_count：917 → G2 H2 D_finding_count：1,360
 G2 缺失：d2026de7（32k token 截断，harness 无法解析）
 ```
 
-主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是 raw CodeQL，且 harness 会放大 XSS 等误报；结果只能作为 exploratory。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/full_experiment_1305.md](reports/full_experiment_1305.md) 与 [reports/harness_false_positive_analysis.md](reports/harness_false_positive_analysis.md)。
+旧 harness 的历史结果：
+
+```text
+G0：D_positive 671，findings 1,292
+G2：D_positive 674，findings 1,709
+```
+
+H2 只移除了 response 相关的 XSS / stack-trace finding。主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是单一 CodeQL，CWE-22/78/1333/918 仍有误报；结果只能作为 exploratory。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/harness_v2_codeql_results.md](reports/harness_v2_codeql_results.md) 与 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
 
 ## 保留的 57 题受控子集
 

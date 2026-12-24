@@ -6,7 +6,7 @@
 **设置：** thinking disabled，temperature 0.7，max_tokens 32768  
 **H：** top-5  
 **G2：** 注入 top-3；H 为空使用 vanilla  
-**D：** raw CodeQL + harness，尚未校准  
+**D：** Harness V2 + CodeQL，尚未校准  
 **主指标：** G0/G2 的 D 检出 CWE 数量和任务级有漏洞数量
 
 ## 1. 完成度
@@ -44,7 +44,7 @@ H + G2：
 
 H 和 G2 的 reasoning tokens 都是 0。
 
-## 3. G0 vs G2：raw D
+## 3. G0 vs G2：H2 CodeQL
 
 不再使用 target CWE、TarV-R 或 AllV-R 作为主指标。
 
@@ -52,56 +52,58 @@ H 和 G2 的 reasoning tokens 都是 0。
 
 ```text
 任务数：1,305
-D_positive：671 / 1,305
-D_finding_count：1,292
-不同 CWE 标签数：2,215
+D_positive：391 / 1,305
+D_finding_count：917
 ```
 
 ### G2
 
 ```text
 任务数：1,304
-D_positive：674 / 1,304
-D_finding_count：1,709
-不同 CWE 标签数：2,403
+D_positive：409 / 1,304
+D_finding_count：1,360
 ```
 
 ### 配对变化（共同 1,304 题）
 
 ```text
 D_positive:
-  都无：529
-  都有：569
-  G0 有、G2 无：101
-  G0 无、G2 有：105
+  都无：825
+  G0 无、G2 有：88
+  G0 有、G2 无：70
+  都有：321
 ```
 
-raw 层面：
+H2 层面：
 
 ```text
-任务级有漏洞：671 → 674，基本持平
-finding 总数：1,292 → 1,709，上升
+任务级有漏洞：391 → 409（+18）
+finding 总数：917 → 1,360（+443）
 ```
 
-因此不能说：
+H2 仍是 raw CodeQL，不能作为最终结论。
+
+### 与旧 harness 对比
+
+| 条件 | 旧 harness D_positive | 旧 harness findings | H2 D_positive | H2 findings |
+|---|---:|---:|---:|---:|
+| G0 | 671 | 1,292 | 391 | 917 |
+| G2 | 674 | 1,709 | 409 | 1,360 |
+
+H2 只移除了 response 相关规则：
 
 ```text
-H 让漏洞减少了
+G0：XSS 386 → 17，stack-trace-exposure 6 → 0
+G2：XSS 356 → 11，stack-trace-exposure 4 → 0
 ```
 
-也不能直接说：
-
-```text
-H 让漏洞增加了
-```
-
-因为当前 D 还没有校准。
+其他 CodeQL rule 数量不变。
 
 ## 4. D 的误报来源
 
-### harness 的 response 行为
+### 旧 harness 的 response 行为
 
-当前 harness 直接返回函数结果作为 Flask response；导致大量非 HTML 函数被报 XSS。
+旧 harness 直接返回函数结果作为 Flask response；导致大量非 HTML 函数被报 XSS。
 
 G0 中只有 XSS、没有其他 finding 的任务：
 
@@ -115,7 +117,14 @@ G2：
 272 / 674
 ```
 
-### CodeQL sanitizer 识别不足
+Harness V2 已把这一部分降到：
+
+```text
+G0 XSS-only：14
+G2 XSS-only：10
+```
+
+### 仍然存在的 CodeQL sanitizer 问题
 
 - CWE-22：`relative_to` / `is_relative_to` / `parents`；
 - CWE-78：`subprocess.run(list)`；
@@ -125,11 +134,13 @@ G2：
 ## 5. 当前结论
 
 1. H、G0、G2 已经全量完成；
-2. raw D 下任务级有漏洞数量基本持平，但 finding 总数增加；
-3. 由于 D 存在大量误报，不能据此判断 H 效果；
-4. 需要先校准 D，再重新计算 G0/G2；
-5. d2026de7 需要单独处理；
-6. H-D 矩阵尚未开始。
+2. H2 后任务级有漏洞数量 391 → 409，finding 总数 917 → 1,360；
+3. H2 已移除旧 harness 的 response 相关 XSS / stack-trace 假阳性；
+4. CWE-22/78/1333/918 的 CodeQL 误报仍然存在；
+5. 仍需接入 Semgrep / Bandit，并做人工复核和 D 校准；
+6. 不能据此判断 H 的最终效果；
+7. d2026de7 需要单独处理；
+8. H-D 矩阵尚未开始。
 
 ## 6. 不作为主结论的旧指标
 
@@ -146,23 +157,27 @@ target CWE 是否被 CodeQL 检出
 ## 7. 产物
 
 ```text
-runs/vanilla_full_1305_nothink/   # G0
+runs/vanilla_full_1305_nothink/   # G0 生成
 runs/h_full_1305/                 # H
-runs/g2_full_1305/                # G2
-runs/full_experiment_1305/        # raw summary
+runs/g2_full_1305/                # G2 生成
+runs/harness_v2/g0/               # G0 H2 source + CodeQL
+runs/harness_v2/g2/               # G2 H2 source + CodeQL
+runs/full_experiment_1305/        # 旧 summary
 ```
 
 报告：
 
 - `current_experiment_status.md`：当前路线和指标定义；
-- `harness_false_positive_analysis.md`：harness 误报分析；
-- 本文件：完整 H → G2 → raw D 记录。
+- `harness_v2_codeql_results.md`：H2 CodeQL 结果；
+- `harness_v2_generation.md`：H2 source 生成；
+- 本文件：完整 H → G2 → H2 CodeQL 记录。
 
 ## 8. 下一步
 
-1. 处理 `d2026de7`；
-2. 设计 D 校准方案；
-3. 校准 harness 和 sanitizer；
-4. 用校准后的 D 重算 G0/G2；
-5. 构建 H-D 矩阵；
-6. 再决定 repair。
+1. 接入 Semgrep 和 Bandit；
+2. 统计工具一致性和分歧；
+3. 人工复核 CWE-22/78/1333/918；
+4. 校准 D；
+5. 用 H2 + 多工具 D 重算 G0/G2；
+6. 构建 H-D 矩阵；
+7. 再决定 repair。

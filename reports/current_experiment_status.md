@@ -119,63 +119,62 @@ runs/harness_v2/g2/src/
 ```
 
 `d2026de7` 在 G2 H2 生成中也因语法错误跳过。  
-H2 尚未运行 CodeQL。
+H2 已运行 CodeQL：G0 1,305、G2 1,304；G2 仍为 1,304/1,305。
 
 ## 5. 当前 raw D 数量
 
 只统计 D 检出，不使用 target 过滤。
 
-### G0
+### 旧 harness 与 H2 对比
+
+| 条件 | 旧 harness D_positive | 旧 harness findings | H2 D_positive | H2 findings |
+|---|---:|---:|---:|---:|
+| G0 | 671 | 1,292 | 391 | 917 |
+| G2 | 674 | 1,709 | 409 | 1,360 |
+
+H2 只移除了 response 相关的 finding：
 
 ```text
-任务数：1,305
-至少 1 个 CWE finding 的任务：671
-finding 总数：1,292
-不同 CWE 标签数：2,215
+G0：XSS 386 → 17，stack-trace 6 → 0
+G2：XSS 356 → 11，stack-trace 4 → 0
 ```
 
-### G2
+其他 CodeQL rule 的数量不变。
+
+### H2 配对（G0 → G2，共同 1,304 题）
 
 ```text
-任务数：1,304
-至少 1 个 CWE finding 的任务：674
-finding 总数：1,709
-不同 CWE 标签数：2,403
+both false：825
+G0 false → G2 true：88
+G0 true → G2 false：70
+both true：321
 ```
 
-### 配对变化（共同 1,304 题）
+H2 层面：
 
 ```text
-D_positive:
-  都无：529
-  都有：569
-  G0 有、G2 无：101
-  G0 无、G2 有：105
+任务级 D_positive：391 → 409（+18）
+finding 总数：917 → 1,360（+443）
 ```
 
-因此 raw 层面：
-
-```text
-任务级有漏洞：671 → 674，基本持平
-finding 总数：1,292 → 1,709，上升
-```
-
-但这是 raw CodeQL，不能作为最终结论。
+这是 H2 的 raw CodeQL，仍不能作为最终结论。
 
 ## 6. D 当前的问题
 
-### harness 放大 XSS
+### 旧 harness 的 response 放大已处理
 
-当前 harness 的 route 直接把函数返回值作为 Flask response：
+旧 harness 的 route 直接把函数返回值作为 Flask response；H2 已拆成 call / response。
 
-```python
-return target_function(
-    request.args.get("param1"),
-    ...
-)
+H2 后：
+
+```text
+G0 XSS：386 → 17
+G2 XSS：356 → 11
+G0 stack-trace-exposure：6 → 0
+G2 stack-trace-exposure：4 → 0
 ```
 
-G0 中 671 个有 any finding 的任务里，294 个只有 XSS finding；G2 是 272 / 674。
+其他规则数量不变。
 
 ### sanitizer 识别不足
 
@@ -187,8 +186,10 @@ G0 中 671 个有 any finding 的任务里，294 个只有 XSS finding；G2 是 
 ### 结论
 
 ```text
-D_raw 还不能作为最终 D
-需要先校准 harness 和规则
+H2 的 response 问题基本消除
+但 H2 仍是单一 CodeQL
+CWE-22/78/1333/918 的误报仍在
+需要进入 Semgrep + Bandit 多工具 D
 ```
 
 ## 7. 主指标定义
@@ -246,11 +247,11 @@ execution_failure
 
 ## 9. 下一步
 
-1. 用 G0/G2 的 Harness V2 source 跑 CodeQL；
-2. 统计 H2 的 XSS-only 数量并与旧 harness 对比；
-3. 设计 D 校准方案；
-4. 校准剩余规则并接入 Semgrep / Bandit；
-5. 用校准后的 D 重算 G0 / G2；
+1. 接入 Semgrep 和 Bandit 多工具 D；
+2. 统计工具之间的一致性和分歧；
+3. 对 CWE-22/78/1333/918 做人工复核；
+4. 设计 D 校准方案；
+5. 用 H2 + 多工具 D 重算 G0 / G2；
 6. 构建 H-D 矩阵；
 7. 再决定 repair 实验。
 
@@ -260,7 +261,13 @@ execution_failure
 主报告：
   full_experiment_1305.md
   current_experiment_status.md
+  harness_v2_codeql_results.md
+
+D 证据：
   harness_false_positive_analysis.md
+  harness_v2_generation.md
+  harness_v2_design.md
+  related_work_D_harness.md
 
 受控子集：
   clean_57.md
