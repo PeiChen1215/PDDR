@@ -357,15 +357,15 @@ execution_failure
 
 ## 9. 下一步
 
-1. 人工复核 G2 的 CWE-78 2-of-3 任务；
-2. 人工复核 G0 的 CWE-95 / CWE-502 2-of-3 任务；
-3. 确定 Bandit 过滤规则（import/blacklist、confidence、B603/B607）；
-4. 确定 Semgrep rule set；
-5. 决定 D_consensus 使用 task-level 还是 CWE-level；
-6. 对 CWE-22、XSS 等 CodeQL-only 类别单独人工复核；
-7. 用 H2 + D_consensus 重算 G0 / G2；
-8. 构建 H-D 矩阵；
-9. 再决定 repair 实验。
+1. 对 CWE-22、XSS 等 CodeQL-only 类别单独人工复核；
+2. 确定 Bandit 过滤规则（import/blacklist、confidence、B603/B607）；
+3. 确定 Semgrep rule set；
+4. 决定 D_consensus 使用 task-level 还是 CWE-level；
+5. 基于已复核的 30 个 G0 TP / 18 个 G2 TP 构建 H-D 矩阵；
+6. 按 confirmed / unconfirmed / surprise / mechanism mismatch 分组；
+7. 设计 route-specific repair 试点；
+8. 修复后重新运行 D，统计状态转移和残差；
+9. 再决定 repair 全量实验和 Rethink 功能测试。
 
 ## 10. 报告定位
 

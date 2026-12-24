@@ -2,7 +2,7 @@
 
 **汇报日期：** 2026-12-24  
 **研究主题：** LLM 安全代码生成中的预测—检测差异与修复  
-**当前阶段：** 已完成 H 预测、G0/G2 生成、Harness V2、多工具 D 和一轮人工复核；尚未完成 H-D 矩阵和 repair
+**当前阶段：** 已完成 H 预测、G0/G2 生成、Harness V2、多工具 D 和一轮人工复核；尚未完成 H-D 矩阵、H-D 路由修复和 repair 实验
 
 ---
 
@@ -20,7 +20,9 @@ H 在 CWE-78 command injection 上没有明显收益；
 
 因此，当前结果不是“H 无效”，而是：
 
-> **H 可能是类别选择性的：它减少了部分真实问题，但没有解决命令注入。整体效果还需要完整的 D 校准和 H-D 矩阵才能确认。**
+> **H 可能是类别选择性的：它减少了部分真实问题，但没有解决命令注入。整体效果还需要完整的 D 校准、H-D 矩阵和路由修复实验才能确认。**
+
+后续工作不只是继续比较 G0/G2，而是要把 H 的预测集合和 D 的检测集合构造成 H-D 矩阵，再按矩阵状态选择不同的修复路由。
 
 ---
 
@@ -36,13 +38,25 @@ PDDR（Prediction–Detection Discrepancy Repair）关注的是：
     → 后续修复
 ```
 
-具体来说，我们希望回答三个问题：
+具体来说，我们希望回答四个问题：
 
 1. 在生成代码之前，让 LLM 先预测可能出现的 CWE 风险 H，是否能让它生成更安全的代码？
 2. H 预测的 CWE、source、sink、path 和实际检测结果 D 是否一致？
-3. H 和 D 不一致时，能否通过后续修复减少漏洞？
+3. H 和 D 形成哪些状态：confirmed、unconfirmed、surprise、mechanism mismatch、none、execution failure？
+4. 对不同 H-D 状态，应该采用什么不同的修复路由，修复后能否真正减少 D？
 
-当前已有工作主要完成第 1 步的前半部分，并开始处理第 2 步所需的 D 可信度问题。
+当前已有工作主要完成前两步中的 H 预测、G0/G2 生成、D 检测和多工具校准；H-D 矩阵和路由修复是下一阶段的核心。
+
+后续完整研究路线是：
+
+```text
+生成前预测 H
+    → 生成代码
+    → 检测器 D
+    → 构造 H × D 矩阵
+    → 按矩阵状态选择修复路由
+    → 修复后重新检测，分析残差
+```
 
 ---
 
@@ -401,31 +415,153 @@ CWE-78：没有减少
 
 ---
 
-## 8. 下一步计划
+## 8. 下一阶段：H-D 矩阵与路由修复
 
-优先顺序建议：
+这是当前阶段之后的核心工作，也是 PDDR 与普通“注入提示词后比较漏洞数量”的区别。
 
-1. **H-D 矩阵**  
-   用 H 的 top-5 预测与 G0/G2 的 D 结果比较：
-   - H 预测的 CWE 是否被 D 检出；
-   - H 预测的 source/sink/path 是否和 D 一致；
-   - H 是否准确预测了 CWE-95 / CWE-502 / CWE-78。
+### 8.1 构造 H-D 矩阵
 
-2. **完成 D 校准**  
-   继续复核：
-   - CodeQL-only 的 path/XSS；
-   - Bandit 的 import/blacklist 规则；
-   - Semgrep rule set；
-   - 决定 `D_consensus` 是 task-level 还是 CWE-level。
+对每个 task，定义：
 
-3. **完善人工标注**  
-   对 G0 30 个 TP、G2 18 个 TP 分别记录 H 是否预测到对应 CWE。
+```text
+H_t：H 预测的 CWE / source / sink / path 集合
+D_t：校验器 D 在生成代码中发现的 CWE / finding 集合
+```
 
-4. **再决定是否做 repair**  
-   如果 H 和 D 已经能形成稳定差异，再进入 repair 实验。
+先做 task-CWE 级别的二值矩阵：
 
-5. **可选：SecurityEval 外部验证**  
-   作为 8030 风格的外部对照，但不替代主数据集。
+```text
+                    D detected          D not detected
+H predicted         confirmed           unconfirmed
+H not predicted     surprise            none
+```
+
+即：
+
+| 状态 | H | D | 含义 |
+|---|---|---|---|
+| confirmed | 有 | 有 | H 预测到，D 也检出 |
+| unconfirmed | 有 | 无 | H 预测到，但 D 未检出 |
+| surprise | 无 | 有 | H 没预测到，但 D 检出 |
+| none | 无 | 无 | 两边都没有 |
+
+在实际代码上还需要细分：
+
+```text
+mechanism_mismatch：
+  CWE 可能相同，但 H 的 source/sink/path 与 D 的实际路径不一致
+
+execution_failure：
+  harness 生成、语法解析、执行失败，无法判断
+
+not_evaluable：
+  D 对该 CWE 没有覆盖，无法评测
+```
+
+矩阵需要分别在：
+
+```text
+G0/H-D 矩阵
+G2/H-D 矩阵
+```
+
+上构建；G0 作为无 H 基线，G2 是注入 H 后的主分析对象。
+
+### 8.2 为什么矩阵决定修复路由
+
+不同 H-D 状态的问题性质不同，不能都用同一种 repair feedback：
+
+- confirmed：H 和 D 一致，可以直接针对真实机制修复；
+- surprise：D 发现了 H 没预测到的问题，说明 H 的威胁模型有遗漏；
+- unconfirmed：H 预测了但 D 没发现，可能是 H 幻觉或 D 漏报；
+- mechanism mismatch：CWE 对了但机制不对，修复反馈需要纠正具体 source/sink/path；
+- none：不需要修复；
+- execution failure：先修 harness / 数据，而不是修代码。
+
+### 8.3 不同状态的修复路由
+
+| H-D 状态 | 使用的证据 | 修复路由 | 后续影响 |
+|---|---|---|---|
+| confirmed | H + D | 把 D finding 和 H 的 source/sink/path 一起反馈给修复模型 | 修复当前漏洞 |
+| surprise | D | 主要反馈 D 的 finding 和实际机制 | 作为新威胁加入后续 H / threat model |
+| unconfirmed | H | 先人工/动态验证；可能是 FP | 不盲目修复；反过来校准 H |
+| mechanism mismatch | D + H | 重点反馈 D 的实际 source/sink/path | 修正 H 的机制预测 |
+| none | 无 | 不修复 | 保留为干净样本 |
+| execution failure | harness/解析信息 | 先修复 harness 或重新生成 | 不计入修复效果 |
+
+因此，H-D 矩阵不仅是一个评估表，也是**修复路由器**：
+
+```text
+H-D 状态 → 选择反馈内容 → repair → 重新检测 D → 观察状态转移
+```
+
+### 8.4 内层修复与外层威胁模型更新
+
+后续修复实验可以分成两层：
+
+1. **内层修复循环**
+   - 针对一个 task 的 H-D 状态选择反馈；
+   - LLM 修改代码；
+   - 重新运行 D；
+   - 比较修复前后的 D 数量和状态。
+
+2. **外层威胁模型更新**
+   - 汇总 surprise 和 mechanism mismatch；
+   - 更新后续 H 的 threat model 或预测/注入策略；
+   - 注意：外层更新使用聚合后的威胁模型信息，不能把当前 task 的 D 答案泄漏回 H。
+
+当前阶段尚未开始这两层实验，先完成 H-D 矩阵和 D 校准。
+
+### 8.5 修复后要看的指标
+
+修复实验不应只看“有没有修好”，还需要记录：
+
+```text
+修复前 D 数量 / 修复后 D 数量
+修复前 H-D 状态 / 修复后 H-D 状态
+被路由到 repair 的 task 数量
+各类状态的修复成功率
+修复后仍残留的 finding
+修复后功能是否保持（后续 Rethink / 测试）
+```
+
+### 8.6 建议的执行顺序
+
+```text
+1. 用当前 30 个 G0 TP 和 18 个 G2 TP 先构建 H-D 矩阵
+2. 先人工确认 H 是否预测了这些 CWE/机制
+3. 按 confirmed / surprise / unconfirmed / mechanism mismatch 分组
+4. 选小组做 route-specific repair 试点
+5. 修复后重新运行 D
+6. 统计状态转移和残差
+7. 再决定是否扩展到全量 1,305 题
+```
+
+### 8.7 当前 D 校准与修复的关系
+
+当前 68 个 consensus 任务的人工复核结果是：
+
+```text
+G0：30 TP
+G2：18 TP（另有 2 UC）
+```
+
+这不是最终的 H-D 矩阵，但它给了后续矩阵的输入：
+
+- 哪些 task 有真实 D；
+- 哪些 H 需要被检查；
+- 哪些 CWE 可能是 H 成功覆盖的类别；
+- 哪些 CWE 是 H 仍未覆盖的类别。
+
+先把这些 TP 任务的 H 预测拿出来，才能判断：
+
+```text
+H 是否在生成前就预测到了这些 CWE？
+H 是否预测了错误的 source/sink/path？
+H 只预测到“可能有风险”，但机制不对？
+```
+
+这些问题将直接决定后续 repair feedback 应该怎么写。
 
 ---
 
@@ -442,18 +578,24 @@ CWE-78：没有减少
 
 4. D 校准应该优先做完整人工复核，还是先做 H-D 矩阵后再决定？
 
-5. 主数据集继续使用 SecCodePLT，还是增加 SecurityEval 作为外部验证？
+5. H-D 矩阵的修复路由是否合理？  
+   特别是：
+   - unconfirmed 状态是否应该触发修复，还是先验证 false positive？
+   - surprise 和 mechanism mismatch 是否应该用于外层 threat model 更新？
+   - 不同状态是否需要不同的 repair prompt？
 
-6. 现阶段最值得投入的是：
+6. 主数据集继续使用 SecCodePLT，还是增加 SecurityEval 作为外部验证？
+
+7. 现阶段最值得投入的是：
    - 自定义 CodeQL 函数参数 source 模型；
    - 还是多工具 consensus 的规则过滤；
-   - 还是 H-D 矩阵和 repair？
+   - 还是 H-D 矩阵和 route-specific repair？
 
 ---
 
 ## 10. 先给老师的一句话版本
 
-> 我们目前已经跑通 SecCodePLT 1,305 题的 H/G0/G2 和三工具 D 流程。原始 CodeQL 显示 G2 更差，但人工复核发现主要是 CWE-22/CWE-78 误报；配对复核后 H 可能减少 CWE-95/CWE-502，减少幅度约 33%–40%，但对 CWE-78 没有改善。下一步想先做 H-D 矩阵并继续校准 D，想请老师对 D 的定义、CWE-78 的处理和后续研究优先级给建议。
+> 我们目前已经跑通 SecCodePLT 1,305 题的 H/G0/G2 和三工具 D 流程。原始 CodeQL 显示 G2 更差，但人工复核发现主要是 CWE-22/CWE-78 误报；配对复核后 H 可能减少 CWE-95/CWE-502，减少幅度约 33%–40%，但对 CWE-78 没有改善。下一步是建立 H-D 矩阵，把 H 预测和 D 检测的 confirmed / unconfirmed / surprise / mechanism mismatch 状态映射到不同的修复路由，做 route-specific repair；想请老师对 D 的定义、CWE-78 的处理、H-D 路由设计和后续研究优先级给建议。
 
 ---
 
@@ -481,4 +623,21 @@ FP：
 
 UC：
   不确定，需要动态测试或更多上下文
+
+H-D 矩阵状态：
+  confirmed：H 预测到，D 也检出
+  unconfirmed：H 预测到，D 未检出
+  surprise：H 未预测到，D 检出
+  mechanism mismatch：CWE 相同但 source/sink/path 不一致
+  none：H 和 D 都没有
+  execution failure：harness / 解析失败
+  not evaluable：D 没有该 CWE 的覆盖
+
+修复路由：
+  confirmed           → 用 H+D 机制修复
+  surprise            → 用 D 修复，并更新 threat model
+  unconfirmed         → 先验证 FP，不盲目修复
+  mechanism mismatch  → 用 D 的实际机制修复，并校准 H
+  none                → 不修复
+  execution failure   → 先修 harness / 重跑
 ```
