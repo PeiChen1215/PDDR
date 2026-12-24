@@ -9,6 +9,7 @@
 - `harness_v2_generation.md`：G0/G2 的 Harness V2 生成结果和验证记录；
 - `harness_v2_codeql_results.md`：Harness V2 下 G0/G2 的 CodeQL 结果；
 - `multitool_d_results.md`：CodeQL + Semgrep + Bandit 的初始化多工具 D 结果；
+- `multitool_manual_review.md`：68 个 CWE-level 2-of-3 任务的人工复核；
 - `related_work_D_harness.md`：D 校准、CodeQL 自定义模型和 harness 的相关工作调研；
 - `sec_1305_dataset_harness.md`：主数据集与 harness 生成说明。
 

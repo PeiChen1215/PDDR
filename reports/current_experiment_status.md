@@ -221,6 +221,32 @@ CodeQL 单独：G2 > G0
 
 但 multi-tool 仍有大量噪声，尤其是 Bandit 的 import/blacklist 规则和 list subprocess。
 
+### 68 个 CWE-level consensus 的人工复核
+
+```text
+G0：39 个，25 TP / 14 FP
+G2：29 个，9 TP / 18 FP / 2 UC
+```
+
+分项：
+
+```text
+G0 CWE-78：17 个，13 TP / 4 FP
+G0 CWE-95：14 个，4 TP / 10 FP
+G0 CWE-502：8 个，8 TP / 0 FP
+G2 CWE-78：29 个，9 TP / 18 FP / 2 UC
+```
+
+因此在这 68 个 consensus 任务上：
+
+```text
+真实 TP：G0 25 → G2 9
+```
+
+H 并非无效；raw CodeQL 的 G2 增加主要是误报，尤其是 list subprocess 的 CWE-78 和 CWE-22 path。
+
+详细报告：`multitool_manual_review.md`。
+
 ## 6. D 当前的问题
 
 ### 旧 harness 的 response 放大已处理

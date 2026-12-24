@@ -90,7 +90,16 @@ CWE-level 2-of-3：G0 39 → G2 29
 CWE-level 3-of-3：G0 4 → G2 0
 ```
 
-CodeQL 单独与多工具共识的方向不同。主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是 raw multi-tool，Bandit/Semgrep 噪声和 CWE-22/78/1333/918 误报仍需复核。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/multitool_d_results.md](reports/multitool_d_results.md) 与 [reports/harness_v2_codeql_results.md](reports/harness_v2_codeql_results.md)。
+对 68 个 CWE-level consensus 任务人工复核后：
+
+```text
+G0：25 TP / 14 FP
+G2：9 TP / 18 FP / 2 UC
+```
+
+H 在该子集上看起来是有效的；raw CodeQL 的 G2 增加主要来自 CWE-78 list subprocess 和 CWE-22 path 误报。
+
+CodeQL 单独与多工具共识的方向不同。主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是 raw multi-tool，Bandit/Semgrep 噪声和 CWE-22/78/1333/918 误报仍需复核。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/multitool_d_results.md](reports/multitool_d_results.md)、[reports/multitool_manual_review.md](reports/multitool_manual_review.md) 与 [reports/harness_v2_codeql_results.md](reports/harness_v2_codeql_results.md)。
 
 ## 保留的 57 题受控子集
 
