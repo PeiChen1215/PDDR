@@ -2,6 +2,7 @@
 
 ## 当前主线报告
 
+- `advisor_briefing.md`：面向导师的阶段性研究汇报（含结果、限制和待讨论问题）；
 - `current_experiment_status.md`：当前 PDDR 路线、指标定义和实验状态；
 - `full_experiment_1305.md`：完整 1,305 题 G0/H/G2/raw D 记录；
 - `harness_false_positive_analysis.md`：harness 对 raw D 误报的影响分析；
