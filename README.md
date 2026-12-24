@@ -60,6 +60,18 @@ total_tokens：550,167
 
 `any` 包含大量 non-target finding，不能当作漏洞率；75 个 target 中也有人工复核疑似误报。详见 [reports/vanilla_full_1305_codeql.md](reports/vanilla_full_1305_codeql.md)。
 
+完整 H → G2 → CodeQL 也已跑完：
+
+```text
+H：1,305/1,305，全部 top-3 非空
+G2：1,305 生成；CodeQL 1,304/1,305
+G0 raw target：75 → G2 raw target：92
+G0 raw any：671 → G2 raw any：674
+G2 缺失：d2026de7（32k token 截断，harness 无法解析）
+```
+
+raw target/any 不能当作最终结论；CWE-22/CWE-78 的 raw target 上升明显，但这两类当前存在 CodeQL 误报，需要先校准 D。详见 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
+
 ## 保留的 57 题受控子集
 
 ```text
@@ -307,10 +319,9 @@ max_tokens: 32768
 
 ## 后续
 
-1. 生成 1,305 题 top-5 H；
-2. 用 top-3 H 生成 G2；
-3. 对 G2 运行 harness + CodeQL，得到 D2；
-4. 校准 D；
-5. 比较 G0 与 G2；
-6. 构建 H-D 矩阵。
+1. 处理 `d2026de7` 截断或明确排除；
+2. 校准 D；
+3. 比较校准后的 G0 与 G2；
+4. 复核 CWE-22 / CWE-78 的 G2 增加；
+5. 构建 H-D 矩阵。
 
