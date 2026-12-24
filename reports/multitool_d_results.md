@@ -7,6 +7,106 @@
 **Bandit：** 1.9.4，默认规则  
 **状态：** raw multi-tool 结果，未做人工 D 校准
 
+## 0. 指标定义
+
+### Task
+
+一个 task 是 benchmark 中的一道题，对应一个 task ID、一个函数实现任务和一个代码样本。
+
+```text
+G0 和 G2 使用同一个 task ID
+G0：无 H 的代码
+G2：注入 H 后的代码
+G2 比 G0 少 1 个 task：d2026de7
+```
+
+一个 task 可以有多个 findings，也可以被多个工具同时报告。
+
+### Finding
+
+一个 finding 是某个工具在某个文件/位置上的一条规则命中。  
+不同工具可能对同一个 task 报不同 CWE，也可能报告不同数量。
+
+### Task positive
+
+```text
+该 task 是否至少有 1 个 finding
+```
+
+这是二值指标，不区分一个 task 有 1 个还是 10 个 finding。
+
+### Findings count
+
+```text
+该 task 或该条件中 finding 的总条数
+```
+
+它比 task positive 更细，但也会受到同一 task 多次命中影响，不等同于独立漏洞数。
+
+### 工具级 task positive
+
+```text
+CodeQL positive：该 task 是否被 CodeQL 报出至少 1 个 finding
+Semgrep positive：该 task 是否被 Semgrep 报出至少 1 个 finding
+Bandit positive：该 task 是否被 Bandit 报出至少 1 个 finding
+```
+
+### Task-level 2-of-3
+
+```text
+至少 2 个工具在该 task 上有任意 finding
+```
+
+注意：
+
+```text
+不要求 2 个工具报告同一个 CWE
+```
+
+所以 task-level 2-of-3 比较宽松。
+
+### Task-level 3-of-3
+
+```text
+3 个工具都在该 task 上有任意 finding
+```
+
+同样不要求 CWE 一致。
+
+### CWE-level 2-of-3
+
+```text
+同一个 task 中，同一个 CWE 至少被 2 个工具报告
+```
+
+例如：
+
+```text
+CodeQL: CWE-78
+Bandit: CWE-78
+Semgrep: CWE-95
+```
+
+该 task 有 task-level 2-of-3，但没有 CWE-level 2-of-3。
+
+### CWE-level 3-of-3
+
+```text
+同一个 task 中，同一个 CWE 被 3 个工具都报告
+```
+
+这是最严格的一致性指标。
+
+### Pairwise overlap
+
+```text
+CodeQL ∩ Semgrep
+CodeQL ∩ Bandit
+Semgrep ∩ Bandit
+```
+
+表示同一 task 上两个工具都至少有一个任意 finding；不要求 CWE 相同。
+
 ## 1. 安装与环境
 
 - 安装源：Tsinghua PyPI mirror  
@@ -71,6 +171,30 @@ CodeQL 单独：G2 > G0
 ```
 
 多工具一致性把结论方向反转了。
+
+### 相对于 CodeQL positive 的保留率
+
+```text
+G0：
+  2-of-3 task：191 / 391 = 48.8%
+  3-of-3 task：72 / 391 = 18.4%
+
+G2：
+  2-of-3 task：186 / 409 = 45.5%
+  3-of-3 task：48 / 409 = 11.7%
+```
+
+CWE-level 更严格：
+
+```text
+G0：
+  CWE 2-of-3：39 / 391 = 10.0%
+  CWE 3-of-3：4 / 391 = 1.0%
+
+G2：
+  CWE 2-of-3：29 / 409 = 7.1%
+  CWE 3-of-3：0 / 409 = 0.0%
+```
 
 ## 4. CWE-level 一致性
 
@@ -213,6 +337,43 @@ CodeQL-only 的 CWE-22 / XSS 不会自动进入 2-of-3/CWE consensus
 不能说 G2 的 CWE-22 已经被排除
 不能说 CWE-78 G2 全部是真实漏洞
 ```
+
+## 7.1 多工具协同有没有用
+
+有用，但用途是诊断和 triage，不是最终判定。
+
+### 有用的地方
+
+1. 它显示 CodeQL-only 的 G2 增量并不稳健；
+2. 它把 CodeQL 单独报的 path/XSS 与多工具共识区分开；
+3. 它显示 H 可能减少 CWE-95 / CWE-502；
+4. 它显示 H 可能把问题转向 CWE-78；
+5. 它可以作为人工复核的优先级排序。
+
+### 它没有解决的地方
+
+1. CWE-78 的 list subprocess 仍会被 CodeQL + Bandit 同时报；
+2. Semgrep 对 path/XSS 覆盖不足，consensus 会漏掉 CodeQL-only finding；
+3. Bandit 有大量 import/blacklist/低价值规则；
+4. task-level 2-of-3 可能只是不同 CWE 的巧合；
+5. CWE-level consensus 可能把真实但只有 CodeQL 能发现的漏洞过滤掉。
+
+### 结论
+
+```text
+多工具协同非常适合作为 D 的第二意见
+但不适合单独作为 D_gold
+```
+
+当前应把它当作：
+
+```text
+代码级诊断信号
+人工复核的入口
+候选 D_consensus 的定义基础
+```
+
+而不是最终结论。
 
 ## 8. 下一步
 
