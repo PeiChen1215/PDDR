@@ -237,13 +237,35 @@ G0 CWE-502：8 个，8 TP / 0 FP
 G2 CWE-78：29 个，9 TP / 18 FP / 2 UC
 ```
 
-因此在这 68 个 consensus 任务上：
+只按各自 consensus 计数：
 
 ```text
-真实 TP：G0 25 → G2 9
+G0：25 TP
+G2：9 TP
 ```
 
-H 并非无效；raw CodeQL 的 G2 增加主要是误报，尤其是 list subprocess 的 CWE-78 和 CWE-22 path。
+但 G0/G2 的 consensus 集合不同，不能直接当作配对效果。  
+对两侧对应任务复核后：
+
+```text
+G0 真 TP：30（25 + 5 个 G2 新 TP 的 G0 真值）
+G2 真 TP：18（9 + 9 个 G0 consensus 但 G2 仍为真的任务）
+G2 UC：2
+
+绝对减少：12
+保守估计减少：10（把 2 UC 当作 TP）
+```
+
+分项：
+
+```text
+CWE-78：18 → 18（没有减少）
+CWE-95：4 → 0
+CWE-502：8 → 0
+```
+
+因此 H 并非无效；它减少了 CWE-95 和 CWE-502，但没有减少 CWE-78。  
+raw CodeQL 的 G2 增加主要来自 path 和 list subprocess 的误报。
 
 详细报告：`multitool_manual_review.md`。
 

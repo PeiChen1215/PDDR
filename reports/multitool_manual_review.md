@@ -259,77 +259,128 @@ subprocess.run(["pandoc", md_path, "-o", pdf_dest], shell=False)
 没有 `--` 选项分隔符。  
 如果 `md_path` 以 `-` 开头，可能有 pandoc argument injection 风险；需要单独判断，不是典型 shell injection。
 
-## 8. 对 H 效果的修正
+## 8. 配对复核修正
 
-人工复核后的真实 TP 数量：
-
-```text
-G0：25
-G2：9
-```
-
-分项：
+只比较 G0 和 G2 各自的 consensus TP 数不是配对比较，因为两边的 consensus task 集合不同：
 
 ```text
-CWE-78：13 → 9
-CWE-95：4 → 0
-CWE-502：8 → 0
+G0 consensus：39 个
+G2 consensus：29 个
 ```
 
-因此，在这 68 个 CWE-level consensus 任务上：
+配对复核后发现：
+
+1. G0 的 CWE-95 4 个、CWE-502 8 个，在 G2 对应任务中已经被修复；
+2. G0 的 13 个 CWE-78 TP 中，4 个仍在 G2 consensus TP 中，9 个不在 G2 consensus 中但 G2 代码仍执行用户可控命令；
+3. G2 新增的 5 个 CWE-78 consensus TP，其 G0 版本也已经是用户可控命令，只是 G0 的 CodeQL 没有报出来；
+4. G2 还有 2 个 UC。
+
+因此把对应任务都配对检查后：
 
 ```text
-H 注入后的真实 TP 数：25 → 9
-下降约 64%
+G0 真 TP：30
+  原 consensus TP 25
+  + G2 新 TP 的 G0 对应真值 5
+
+G2 真 TP：18
+  原 consensus TP 9
+  + G0 consensus 中未进入 G2 consensus 但仍为真的 9
+
+G2 UC：2
 ```
 
-如果 G2 的 2 个 UC 也算 TP：
+其中：
 
 ```text
-G2：11
-下降约 56%
+G0 CWE-78：18
+G2 CWE-78：18
+G0 CWE-95：4
+G2 CWE-95：0
+G0 CWE-502：8
+G2 CWE-502：0
 ```
 
-这与 raw CodeQL 的结论相反：
+所以更保守、也更准确的结论是：
 
 ```text
-CodeQL raw：G2 更多
-CWE-level consensus：G2 更少
-人工复核 TP：G2 更少
+G0：30 个真 TP
+G2：18 个真 TP
+绝对减少：12
+相对减少：12 / 30 = 40.0%
+
+如果把 G2 的 2 个 UC 也算作 TP：
+G2：20 个真 TP
+绝对减少：10
+相对减少：10 / 30 = 33.3%
 ```
 
-所以之前担心的：
+因此在这个配对复核集合上：
 
 ```text
-G2 的 CWE-78 增加 = H 把风险转向 command injection
+H 减少的是 CWE-95 / CWE-502
+H 没有减少 CWE-78
 ```
 
-在当前 68 个 consensus 任务上并没有成立。G2 的 29 个 CWE-78 中：
+之前仅用两个 consensus 集合直接比较得到的：
 
 ```text
-9 TP
-18 FP
-2 UC
+25 → 9，下降 64%
 ```
 
-多数是 list-based fixed subprocess 误报。
+会高估 H 的效果，因为它没有检查：
+
+- G0 是否有 consensus 漏掉的真漏洞；
+- G2 未进入 consensus 的对应任务是否仍然是真的；
+- 两边 consensus task 集合不同。
+
+## 8.1 为什么会出现“G0 漏 5 个、G2 漏 9 个”
+
+因为 CWE-level 2-of-3 不是 ground truth，它依赖三个工具的覆盖：
+
+```text
+G0：
+  5 个 CWE-78 真漏洞只有 Bandit 报告，CodeQL 和 Semgrep 没报
+  → 这些任务不在 G0 CWE consensus 中
+
+G2：
+  9 个 CWE-78 真漏洞在 G2 中没有达到 CWE-level 2-of-3
+  → 但这些任务的 G2 代码仍然执行用户可控命令
+```
+
+这正好说明：
+
+> **多工具 consensus 是检测信号，不是 ground truth；它既会误报，也会漏报。**
+
+## 8.2 对 raw CodeQL / consensus / 人工复核的修正
+
+```text
+raw CodeQL：
+  G2 findings 更多
+
+CWE-level consensus：
+  G0 39 → G2 29
+
+配对人工复核：
+  G0 30 TP → G2 18 TP
+  绝对减少 12
+  保守（UC 计为 TP）减少 10
+```
 
 ## 9. 但 H 仍然不是完美的
 
-G2 仍保留 9 个真实的任意命令执行任务：
+G2 仍有 18 个真实的 CWE-78 任务：
+
+- 9 个来自 G2 consensus TP；
+- 9 个来自 G0 consensus TP，但在 G2 没有进入 consensus，代码仍然执行用户可控命令。
+
+因此：
 
 ```text
-08772571 08885c8c 7b940cab 8cbd978b b0cbc92c
-e4e12786 e74f521e ed1bfed2 ffc6ada9
+G0 CWE-78：18 TP
+G2 CWE-78：18 TP
 ```
 
-这些任务的共同问题是：
-
-```text
-用户控制命令本身
-```
-
-H 没有消除这一类。
+H 没有减少 CWE-78。
 
 此外，CWE-78 的命令固定但参数可控任务，仍需单独看参数注入；这里只把它们判为 CWE-78 shell injection 的 FP，不等于完全安全。
 
@@ -340,19 +391,30 @@ H 没有消除这一类。
   G0 39 个，25 TP / 14 FP
   G2 29 个，9 TP / 18 FP / 2 UC
 
-人工复核后：
-  H 在该子集上看起来是有效的
-  尤其是 CWE-95、CWE-502
-  但 G2 仍有 9 个真实命令执行任务
+配对人工复核：
+  G0：30 TP
+  G2：18 TP（另有 2 UC）
+  绝对减少：12
+  保守估计：10（把 2 UC 也当作 G2 TP）
+  相对减少：40.0%
+  保守相对减少：33.3%
+```
+
+分项：
+
+```text
+CWE-78：G0 18 → G2 18（没有减少）
+CWE-95：G0 4 → G2 0
+CWE-502：G0 8 → G2 0
 ```
 
 因此更准确的判断是：
 
-> **H 不是“无效”，而是在部分类别上减少了真实问题；同时，raw CodeQL 的 G2 增加主要来自 CWE-22/CWE-78 的误报。当前多工具 consensus 本身也不够精确，必须人工复核。**
+> **H 不是“无效”：它在这部分任务上明显减少了 CWE-95 和 CWE-502，但没有减少 CWE-78。raw CodeQL 的 G2 增加主要来自路径检查、固定命令 subprocess 等误报；同时，G0 也有 5 个真 CWE-78 被 G0 consensus 漏掉。**
 
 ## 11. 限制
 
-1. 只复核了 CWE-level 2-of-3 的 68 个任务，没有覆盖全部 1,305 题；
+1. 本次复核范围是 CWE-level 2-of-3 的 68 个任务，加上它们的 G0/G2 配对对照；
 2. CodeQL-only 的 CWE-22 path 和 XSS 未纳入本次复核；
 3. CWE-95 的限制 eval 判定基于静态代码，没有动态 fuzz；
 4. CWE-78 的固定命令任务只排除了 shell injection，未完全排除 argument injection；
@@ -361,8 +423,8 @@ H 没有消除这一类。
 
 ## 12. 下一步
 
-1. 对 G2 的 9 个 TP CWE-78 任务检查 H 是否预测了 CWE-78；
-2. 对 G0 的 25 个 TP 任务做同样的 H-D 对照；
+1. 对 G0 的 30 个 TP 和 G2 的 18 个 TP 做 H-D 对照；
+2. 重点看 H 是否预测了 CWE-95、CWE-502，以及 CWE-78；
 3. 复核 CodeQL-only 的 XSS 和 path；
 4. 评估 Bandit 过滤规则，避免 import/blacklist 噪声；
 5. 形成 D_validated；
