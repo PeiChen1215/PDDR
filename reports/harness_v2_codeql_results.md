@@ -176,6 +176,48 @@ G2 findings：+417（+32.28%）
 H2 让 G2 相对 G0 的 finding 差距从 +417 扩大到 +443，  
 task-level 差距从 +3 扩大到 +18。
 
+### H2 下 G0 → G2 的规则变化
+
+| 规则 | G0 | G2 | 变化 |
+|---|---:|---:|---:|
+| py/path-injection | 643 | 1,061 | **+418** |
+| py/log-injection | 62 | 125 | **+63** |
+| py/command-line-injection | 16 | 29 | +13 |
+| py/full-ssrf | 14 | 21 | +7 |
+| py/partial-ssrf | 0 | 2 | +2 |
+| py/overly-permissive-file | 0 | 2 | +2 |
+| py/code-injection | 14 | 0 | -14 |
+| py/polynomial-redos | 80 | 57 | -23 |
+| py/ldap-injection | 20 | 14 | -6 |
+| py/reflective-xss | 17 | 11 | -6 |
+| py/xml-bomb | 46 | 38 | -8 |
+| py/unsafe-deserialization | 4 | 0 | -4 |
+| py/regex-injection | 1 | 0 | -1 |
+
+净增加 +443 中：
+
+```text
+py/path-injection：+418
+py/log-injection：+63
+py/command-line-injection：+13
+py/full-ssrf：+7
+```
+
+其中 `py/path-injection` 一项就占了净增量的约 94%。  
+这与之前人工复核看到的 CWE-22 情况一致：G2 的 60 个 target path finding 都包含 containment check，很多是 CodeQL 对 sanitizer 识别不足造成的。
+
+因此 H2 下的 raw 结论只能写成：
+
+```text
+G2 触发了更多 CodeQL finding
+```
+
+不能直接写成：
+
+```text
+H 让代码产生了更多真实 CWE 漏洞
+```
+
 配对（共同 1,304 题）：
 
 ```text
