@@ -75,7 +75,22 @@ G0：D_positive 671，findings 1,292
 G2：D_positive 674，findings 1,709
 ```
 
-H2 只移除了 response 相关的 XSS / stack-trace finding。主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是单一 CodeQL，CWE-22/78/1333/918 仍有误报；结果只能作为 exploratory。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/harness_v2_codeql_results.md](reports/harness_v2_codeql_results.md) 与 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
+H2 只移除了 response 相关的 XSS / stack-trace finding。
+
+多工具初始结果：
+
+```text
+CodeQL：G0 391 tasks / G2 409 tasks
+Semgrep security-audit：G0 121 / G2 93
+Bandit：G0 253 / G2 248
+
+Task-level 2-of-3：G0 191 → G2 186
+Task-level 3-of-3：G0 72 → G2 48
+CWE-level 2-of-3：G0 39 → G2 29
+CWE-level 3-of-3：G0 4 → G2 0
+```
+
+CodeQL 单独与多工具共识的方向不同。主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是 raw multi-tool，Bandit/Semgrep 噪声和 CWE-22/78/1333/918 误报仍需复核。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/multitool_d_results.md](reports/multitool_d_results.md) 与 [reports/harness_v2_codeql_results.md](reports/harness_v2_codeql_results.md)。
 
 ## 保留的 57 题受控子集
 

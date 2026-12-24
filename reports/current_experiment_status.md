@@ -159,6 +159,68 @@ finding 总数：917 → 1,360（+443）
 
 这是 H2 的 raw CodeQL，仍不能作为最终结论。
 
+### 多工具初始化结果
+
+当前使用：
+
+```text
+CodeQL H2
+Semgrep p/security-audit
+Bandit default
+```
+
+工具级：
+
+```text
+CodeQL：G0 391 tasks / G2 409 tasks
+Semgrep：G0 121 / G2 93
+Bandit：G0 253 / G2 248
+```
+
+Task-level 2-of-3：
+
+```text
+G0：191
+G2：186
+```
+
+Task-level 3-of-3：
+
+```text
+G0：72
+G2：48
+```
+
+CWE-level 2-of-3：
+
+```text
+G0：39
+G2：29
+```
+
+CWE-level 3-of-3：
+
+```text
+G0：4
+G2：0
+```
+
+CWE-level 2-of-3 的分布：
+
+```text
+G0：CWE-78=17，CWE-95=14，CWE-502=8
+G2：CWE-78=29
+```
+
+因此，多工具共识与 CodeQL 单独的方向不同：
+
+```text
+CodeQL 单独：G2 > G0
+多工具 2-of-3 / 3-of-3：G2 < G0
+```
+
+但 multi-tool 仍有大量噪声，尤其是 Bandit 的 import/blacklist 规则和 list subprocess。
+
 ## 6. D 当前的问题
 
 ### 旧 harness 的 response 放大已处理
@@ -247,13 +309,15 @@ execution_failure
 
 ## 9. 下一步
 
-1. 接入 Semgrep 和 Bandit 多工具 D；
-2. 统计工具之间的一致性和分歧；
-3. 对 CWE-22/78/1333/918 做人工复核；
-4. 设计 D 校准方案；
-5. 用 H2 + 多工具 D 重算 G0 / G2；
-6. 构建 H-D 矩阵；
-7. 再决定 repair 实验。
+1. 人工复核 G2 的 CWE-78 2-of-3 任务；
+2. 人工复核 G0 的 CWE-95 / CWE-502 2-of-3 任务；
+3. 确定 Bandit 过滤规则（import/blacklist、confidence、B603/B607）；
+4. 确定 Semgrep rule set；
+5. 决定 D_consensus 使用 task-level 还是 CWE-level；
+6. 对 CWE-22、XSS 等 CodeQL-only 类别单独人工复核；
+7. 用 H2 + D_consensus 重算 G0 / G2；
+8. 构建 H-D 矩阵；
+9. 再决定 repair 实验。
 
 ## 10. 报告定位
 
@@ -268,6 +332,7 @@ D 证据：
   harness_v2_generation.md
   harness_v2_design.md
   related_work_D_harness.md
+  multitool_d_results.md
 
 受控子集：
   clean_57.md
