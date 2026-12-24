@@ -7,13 +7,14 @@
 
 ```text
 完整 SecCodePLT 任务/上下文
-  → LLM 直接生成代码（当前 vanilla）
+  → 生成前 H top-5 预测
+  → G0（无 H）与 G2（注入 top-3 H）生成
   → CodeQL + harness 检测 D
-  → 统计 target / any CWE
-  → 后续再加入 H 预测、H-D 状态与修复
+  → 比较 G0/G2 的 CWE finding 数量
+  → 校准 D 后构建 H-D 状态矩阵
 ```
 
-当前阶段：**完整数据集与 harness 已准备；57 题受控子集及其结果已保留；5 题和 50/200 题旧实验已清理。**
+当前阶段：**G0、H、G2 和 raw CodeQL 已跑完；D 尚未校准；57 题受控子集及其结果已保留。**
 
 ## 当前主数据集
 
@@ -48,29 +49,26 @@ runs/codeql/sec_1305_harness/manifest.json
 
 当前 harness 基于 ground truth 的 `vulnerable_full` 生成。模型生成代码后，需要对模型代码重新生成 harness。
 
-完整 1,305 题 vanilla + CodeQL 已跑完：
+完整 1,305 题 vanilla + raw CodeQL 已跑完：
 
 ```text
 生成：1,305/1,305
-target：75/1,305 = 5.75%
-CodeQL 支持子集 target：75/827 = 9.07%
-any：671/1,305 = 51.42%
+D_positive：671 / 1,305
+D_finding_count：1,292
 total_tokens：550,167
 ```
 
-`any` 包含大量 non-target finding，不能当作漏洞率；75 个 target 中也有人工复核疑似误报。详见 [reports/vanilla_full_1305_codeql.md](reports/vanilla_full_1305_codeql.md)。
-
-完整 H → G2 → CodeQL 也已跑完：
+完整 H → G2 → raw CodeQL 也已跑完：
 
 ```text
 H：1,305/1,305，全部 top-3 非空
 G2：1,305 生成；CodeQL 1,304/1,305
-G0 raw target：75 → G2 raw target：92
-G0 raw any：671 → G2 raw any：674
+G0 D_positive：671 → G2 D_positive：674
+G0 D_finding_count：1,292 → G2 D_finding_count：1,709
 G2 缺失：d2026de7（32k token 截断，harness 无法解析）
 ```
 
-raw target/any 不能当作最终结论；CWE-22/CWE-78 的 raw target 上升明显，但这两类当前存在 CodeQL 误报，需要先校准 D。人工复核见 [reports/g2_target_manual_review.md](reports/g2_target_manual_review.md)，完整实验见 [reports/full_experiment_1305.md](reports/full_experiment_1305.md)。
+主指标不使用 TarV-R、AllV-R 或 target CWE 检出率。当前 D 仍是 raw CodeQL，且 harness 会放大 XSS 等误报；结果只能作为 exploratory。详见 [reports/current_experiment_status.md](reports/current_experiment_status.md)、[reports/full_experiment_1305.md](reports/full_experiment_1305.md) 与 [reports/harness_false_positive_analysis.md](reports/harness_false_positive_analysis.md)。
 
 ## 保留的 57 题受控子集
 
@@ -84,13 +82,13 @@ data/mvp/clean_57.jsonl
 CWE-79, CWE-95, CWE-611, CWE-502, CWE-94, CWE-1333
 ```
 
-57 题生成与 CodeQL 结果保留在：
+57 题是历史受控子集，不作为主数据集。其生成与 CodeQL 结果保留在：
 
 ```text
 runs/vanilla_smoke_57_nothink/
 ```
 
-结果摘要：
+历史结果摘要（target/any 仅作旧口径记录，不是当前主线指标）：
 
 ```text
 57/57 生成代码
