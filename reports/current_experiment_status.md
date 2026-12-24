@@ -104,6 +104,23 @@ completion_tokens=32768
 生成代码截断，无法生成 harness
 ```
 
+Harness V2 source 已生成：
+
+```text
+G0：1,305 个（call 1,234，response 71）
+G2：1,304 个（call 1,233，response 71）
+```
+
+输出：
+
+```text
+runs/harness_v2/g0/src/
+runs/harness_v2/g2/src/
+```
+
+`d2026de7` 在 G2 H2 生成中也因语法错误跳过。  
+H2 尚未运行 CodeQL。
+
 ## 5. 当前 raw D 数量
 
 只统计 D 检出，不使用 target 过滤。
@@ -229,12 +246,13 @@ execution_failure
 
 ## 9. 下一步
 
-1. 处理或明确排除 `d2026de7`；
-2. 设计 D 校准方案；
-3. 校准 harness 和规则；
-4. 用校准后的 D 重算 G0 / G2；
-5. 构建 H-D 矩阵；
-6. 再决定 repair 实验。
+1. 用 G0/G2 的 Harness V2 source 跑 CodeQL；
+2. 统计 H2 的 XSS-only 数量并与旧 harness 对比；
+3. 设计 D 校准方案；
+4. 校准剩余规则并接入 Semgrep / Bandit；
+5. 用校准后的 D 重算 G0 / G2；
+6. 构建 H-D 矩阵；
+7. 再决定 repair 实验。
 
 ## 10. 报告定位
 
